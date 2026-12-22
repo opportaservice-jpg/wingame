@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10163a">
+<title>Ludo gratuit — WINGAME</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10163a;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
+header,.wrap{max-width:460px;margin:auto}
+header{display:flex;align-items:center;gap:12px;padding:12px 14px 0}
+.back{width:44px;height:44px;border:0;border-radius:50%;background:#1b2350;color:#fff;font-size:26px}
+.head strong{display:block;font-size:19px}.head small{color:#aab4dd;font-size:12px}
+.wrap{padding:10px 12px calc(20px + env(safe-area-inset-bottom,0px))}
+.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.turn{font-weight:800;color:#ffc62b}.level{font-size:12px;background:#1b2350;padding:6px 10px;border-radius:20px}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.player{display:flex;align-items:center;gap:10px;padding:8px 12px;border:2px solid transparent;border-radius:14px;background:#1b2350}
+.player.current{border-color:#ffc62b}.player b{display:block;font-size:14px}.player small{font-size:11px;color:#c9d1f5}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.boardbox{padding:6px;border-radius:16px;background:linear-gradient(135deg,#c98d4e,#7a4a22);box-shadow:0 12px 30px #0006}
+canvas{display:block;width:100%;height:auto;border-radius:10px;touch-action:manipulation}
+.controls{display:flex;gap:10px;margin-top:10px}
+.dicebox{display:flex;align-items:center}.diceinfo{display:none}
+.die{width:64px;height:64px;border-radius:16px;background:#fff;color:#10163a;display:grid;place-items:center;font-size:52px;line-height:1;box-shadow:0 5px 0 #b9c0d8}
+.die.rolling{animation:shake .15s infinite alternate}@keyframes shake{to{transform:rotate(14deg) scale(1.08)}}
+.actionbox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.actionbox small{font-size:11px;color:#aab4dd;text-align:center}
+.primary{width:100%;height:52px;border:0;border-radius:14px;background:#ffc62b;color:#10163a;font:inherit;font-weight:800;font-size:16px}
+.primary:disabled{opacity:.45}
+.message{margin-top:10px;padding:10px 12px;border-radius:12px;background:#1b2350;font-size:13px;text-align:center}
+.footer{display:flex;justify-content:space-between}
+.textbtn{border:0;background:none;color:#c9d1f5;font:inherit;font-size:13px;padding:12px 4px}
+.overlay{position:fixed;inset:0;background:#050819cc;display:grid;place-items:center;padding:20px;z-index:10}
+.modal{width:100%;max-width:380px;padding:22px;border-radius:20px;background:#fff;color:#10163a}
+.modal h2{margin:0 0 8px}.modal p{font-size:14px;line-height:1.55}
+.secondary{width:100%;height:46px;margin-top:8px;border:1px solid #c5cddb;border-radius:14px;background:none;color:#10163a;font:inherit;font-weight:700}
+.hidden{display:none!important}
+.controls{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:8px}
+.controls small{font-size:12px;color:#aab4dd}
+#roll{width:130px;height:120px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.jump{display:block;width:72px;height:72px;perspective:500px}
+.view,.cube{display:block;width:72px;height:72px;position:relative;transform-style:preserve-3d}
+.view{transform:rotateX(-20deg) rotateY(-18deg)}
+.cube{transition:transform .9s cubic-bezier(.2,.8,.3,1)}
+.face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;border-radius:13px;background:radial-gradient(circle at 30% 25%,#fff,#e4e7f0 75%,#c3c9da);box-shadow:inset 0 0 6px #0004}
+.face i{width:13px;height:13px;border-radius:50%;place-self:center;background:radial-gradient(circle at 65% 70%,#3a4470,#050819 70%)}
+.f1 i{width:19px;height:19px;background:radial-gradient(circle at 65% 70%,#ff6b6b,#a50f1d 70%)}
+.f1{transform:translateZ(36px)}.f2{transform:rotateY(90deg) translateZ(36px)}.f3{transform:rotateX(90deg) translateZ(36px)}
+.f4{transform:rotateX(-90deg) translateZ(36px)}.f5{transform:rotateY(-90deg) translateZ(36px)}.f6{transform:rotateY(180deg) translateZ(36px)}
+.shadow{width:64px;height:10px;border-radius:50%;background:#0007;filter:blur(4px)}
+#roll:not(:disabled) .jump{animation:hop 1.1s ease-in-out infinite}
+#roll:disabled{cursor:default}
+.jump.throw{animation:throw .9s ease-out!important}
+@keyframes hop{0%,55%,100%{transform:translateY(0)}72%{transform:translateY(-13px) rotate(-6deg)}86%{transform:translateY(0) scale(1.08,.92)}}
+@keyframes throw{0%{transform:translateY(0)}30%{transform:translateY(-48px) scale(1.2)}60%{transform:translateY(0) scale(1.1,.9)}78%{transform:translateY(-16px)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.jump{animation:none!important}.cube{transition:none}}
+</style>
+</head>
+<body>
+<header><button class="back" id="back">‹</button><div class="head"><strong>Ludo</strong><small>Partie gratuite contre le Bot</small></div><button class="back" id="sound" aria-label="Couper le son" style="font-size:13px">Son</button></header>
+<main class="wrap">
+ <div class="topline"><span class="turn" id="turnLabel">À vous de jouer</span><span class="level" id="levelLabel">Bot · Facile</span></div>
+ <div class="score">
+  <div class="player current" id="humanCard"><span class="dot" style="background:#12934a"></span><div><b>Vous</b><small id="humanCount">0 / 4 arrivés</small></div></div>
+  <div class="player" id="botCard"><span class="dot" style="background:#d92332"></span><div><b>Bot</b><small id="botCount">0 / 4 arrivés</small></div></div>
+ </div>
+ <div class="boardbox"><canvas id="board" width="600" height="600" aria-label="Plateau de Ludo"></canvas></div>
+ <div class="controls">
+  <button type="button" id="roll" aria-label="Lancer le dé"><span class="jump" id="jump"><span class="view"><span class="cube" id="die"><span class="face f1"><i style="grid-area:2/2"></i></span><span class="face f2"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></span><span class="face f3"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></span><span class="face f4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="face f5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="face f6"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span></span></span></span><span class="shadow"></span></button>
+  <b id="diceTitle">Touchez le dé</b><small id="actionHint">Il faut un 6 pour sortir un pion.</small>
+ </div>
+ <div class="message" id="message">Bienvenue ! Touchez le dé pour commencer votre partie.</div>
+ <div class="footer"><button class="textbtn" id="rules">Règles de la partie</button><button class="textbtn" id="restart">Recommencer</button></div>
+</main>
+<div class="overlay hidden" id="modal">
+ <div class="modal"><h2 id="modalTitle">Partie terminée</h2><p id="modalText"></p><button class="primary" id="again">Rejouer</button><button class="secondary" id="leave">Retour aux modes</button></div>
+</div>
+<div class="overlay hidden" id="rulesModal">
+ <div class="modal"><h2>Règles du Ludo</h2><p>• Un 6 est nécessaire pour sortir un pion de sa base.<br>• Après un lancer, choisissez un pion qui peut avancer.<br>• Un 6 donne un lancer supplémentaire.<br>• Atterrissez sur un pion adverse pour le renvoyer à sa base, sauf sur une case protégée.<br>• Le premier joueur qui amène ses 4 pions à l'arrivée gagne.<br><br>Cette partie est gratuite : aucun dépôt ni retrait n'est associé à cette partie.</p><button class="primary" id="closeRules">Compris</button></div>
+</div>
+<script>
+const canvas=document.getElementById("board"),ctx=canvas.getContext("2d");
+const N=15,C=40,OFF=0;
+const GREEN="#12934a",RED="#d92332",CREAM="#fffdf8",LINE="#d9e0e6";
+const path=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+const safe=[0,8,13,21,26,34,39,47];
+const players=[
+ {name:"Vous",color:GREEN,start:39,home:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],base:[[10.9,1.9],[10.9,4.1],[13.1,1.9],[13.1,4.1]],tokens:[-1,-1,-1,-1]},
+ {name:"Bot",color:RED,start:13,home:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],base:[[1.9,10.9],[1.9,13.1],[4.1,10.9],[4.1,13.1]],tokens:[-1,-1,-1,-1]}
+];
+let turn=0,dice=null,selectable=[],busy=false,finished=false,botDifficulty="easy",turns=0;
+try{const c=JSON.parse(sessionStorage.getItem("wingame_ludo_config")||"{}");if(c.mode==="free"&&c.difficulty)botDifficulty=c.difficulty}catch{}
+document.getElementById("levelLabel").textContent="Bot · "+(botDifficulty==="medium"?"Moyen":"Facile");
+function xy(r,c){return [(c+.5)*C,(r+.5)*C]}
+function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function cell(r,c,fill){ctx.fillStyle=fill;ctx.fillRect(c*C,r*C,C,C);ctx.strokeStyle=LINE;ctx.lineWidth=1;ctx.strokeRect(c*C,r*C,C,C)}
+function pawn(x,y,color,num){
+ const dot=(px,py,rx,ry,f)=>{ctx.beginPath();ctx.ellipse(px,py,rx,ry,0,0,Math.PI*2);ctx.fillStyle=f;ctx.fill()};
+ dot(x+2,y+14,14,5,"#0005");
+ ctx.beginPath();ctx.moveTo(x-13,y+13);ctx.quadraticCurveTo(x-4,y+5,x-6,y-4);ctx.lineTo(x+6,y-4);ctx.quadraticCurveTo(x+4,y+5,x+13,y+13);ctx.closePath();
+ ctx.fillStyle=color;ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.stroke();
+ dot(x,y-8,10,10,color);ctx.stroke();dot(x-3,y-12,3,3,"#fff9");
+ ctx.fillStyle="#fff";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(num),x,y+7);
+}
+function draw(){
+ ctx.clearRect(0,0,600,600);ctx.fillStyle="#fff";ctx.fillRect(0,0,600,600);
+ // bases
+ const zones=[{x:0,y:0,c:"#f4b400"},{x:9,y:0,c:RED},{x:0,y:9,c:GREEN},{x:9,y:9,c:"#1769d6"}];
+ zones.forEach(z=>{ctx.fillStyle=z.c;ctx.fillRect(z.x*C,z.y*C,6*C,6*C);rounded(z.x*C+32,z.y*C+32,6*C-64,6*C-64,22,"#fff")});
+ // central home triangles
+ ctx.beginPath();ctx.moveTo(6*C,6*C);ctx.lineTo(9*C,6*C);ctx.lineTo(7.5*C,7.5*C);ctx.closePath();ctx.fillStyle=RED;ctx.fill();
+ ctx.beginPath();ctx.moveTo(9*C,6*C);ctx.lineTo(9*C,9*C);ctx.lineTo(7.5*C,7.5*C);ctx.closePath();ctx.fillStyle="#1769d6";ctx.fill();
+ ctx.beginPath();ctx.moveTo(9*C,9*C);ctx.lineTo(6*C,9*C);ctx.lineTo(7.5*C,7.5*C);ctx.closePath();ctx.fillStyle=GREEN;ctx.fill();
+ ctx.beginPath();ctx.moveTo(6*C,9*C);ctx.lineTo(6*C,6*C);ctx.lineTo(7.5*C,7.5*C);ctx.closePath();ctx.fillStyle="#f4b400";ctx.fill();
+ // track
+ path.forEach(([r,c],i)=>{let fill=CREAM;if(i===players[0].start)fill="#c9efdc";if(i===players[1].start)fill="#f8d1d1";if(safe.includes(i))fill="#eaf0f5";cell(r,c,fill);if(safe.includes(i)){ctx.beginPath();ctx.arc((c+.5)*C,(r+.5)*C,5,0,Math.PI*2);ctx.fillStyle="#9aa8b7";ctx.fill()}});
+ // home lanes
+ players.forEach((p,pi)=>p.home.forEach(([r,c],i)=>{cell(r,c,pi===0?"#d9f3e5":"#f9dddd");if(i===5){ctx.beginPath();ctx.arc((c+.5)*C,(r+.5)*C,8,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill()}}));
+ for(let i=1;i<=5;i++){cell(7,i,"#fce9b0");cell(7,14-i,"#cfe0f8")}
+ // base token pads
+ players.forEach((p,pi)=>p.base.forEach(([r,c],i)=>{ctx.beginPath();ctx.arc(c*C,r*C,22,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=p.color;ctx.stroke()}));
+ // tokens
+ players.forEach((p,pi)=>p.tokens.forEach((pos,i)=>{
+  let x,y;
+  [x,y]=tokenXY(pi,i,pos);
+  const moving=anim&&anim.pi===pi&&anim.i===i;
+  if(moving){x=anim.x;y=anim.y-anim.lift}
+  const isPick=pi===0&&selectable.includes(i);
+  if(isPick){ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.strokeStyle="#f0b429";ctx.lineWidth=4;ctx.stroke()}
+  pawn(x,y,p.color,i+1);
+ }));
+ document.getElementById("humanCount").textContent=players[0].tokens.filter(x=>x===57).length+" / 4 arrivés";
+ document.getElementById("botCount").textContent=players[1].tokens.filter(x=>x===57).length+" / 4 arrivés";
+ document.getElementById("humanCard").classList.toggle("current",turn===0&&!finished);
+ document.getElementById("botCard").classList.toggle("current",turn===1&&!finished);
+}
+function msg(s){document.getElementById("message").textContent=s}
+function setTurn(){document.getElementById("turnLabel").textContent=turn===0?"À vous de jouer":"Le Bot réfléchit…";document.getElementById("roll").disabled=turn!==0||dice!==null||busy||finished}
+function legal(pi,d){const p=players[pi],out=[];p.tokens.forEach((v,i)=>{if(v===57)return;if(v===-1){if(d===6)out.push(i)}else if(v+d<=57)out.push(i)});return out}
+function globalPos(pi,pos){return (players[pi].start+pos)%52}
+let gen=0,anim=null,muted=false,audio=null,spin=0;
+function tone(freq,dur,delay=0,type="triangle",vol=.15){
+ if(muted)return;
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+ const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
+ o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur)}catch{}
+}
+const sounds={
+ dice:()=>[0,.07,.15,.26,.54,.7].forEach(d=>tone(150+Math.random()*250,.05,d,"square",.12)),
+ step:()=>tone(620,.08),
+ capture:()=>[500,330,180].forEach((n,i)=>tone(n,.14,i*.09,"sawtooth")),
+ win:()=>[523,659,784,1047].forEach((n,i)=>tone(n,.25,i*.14)),
+ lose:()=>[392,330,262].forEach((n,i)=>tone(n,.3,i*.18))
+};
+const ROT=[null,[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
+function throwDie(value,done){
+ const g=gen,j=document.getElementById("jump");spin++;
+ document.getElementById("die").style.transform="rotateX("+(ROT[value][0]+720*spin)+"deg) rotateY("+(ROT[value][1]+360*spin)+"deg)";
+ j.classList.remove("throw");void j.offsetWidth;j.classList.add("throw");
+ sounds.dice();navigator.vibrate&&navigator.vibrate(30);
+ setTimeout(()=>{j.classList.remove("throw");if(g===gen)done()},950);
+}
+function rollDice(){
+ if(busy||finished||dice!==null||turn!==0)return;
+ busy=true;document.getElementById("roll").disabled=true;
+ const v=1+Math.floor(Math.random()*6);
+ throwDie(v,()=>{dice=v;busy=false;afterRoll()});
+}
+function tokenXY(pi,i,v){
+ const p=players[pi];
+ if(v===-1)return [p.base[i][1]*C,p.base[i][0]*C];
+ if(v>=52){const h=p.home[v-52];return xy(h[0],h[1])}
+ const c=path[(p.start+v)%52];return xy(c[0],c[1]);
+}
+function hop(pi,i,from,to,g){
+ return new Promise(res=>{
+  const a=tokenXY(pi,i,from),b=tokenXY(pi,i,to),t0=performance.now();
+  (function frame(now){
+   if(g!==gen)return res();
+   const k=Math.min(1,Math.max(0,(now-t0)/190));
+   anim={pi,i,x:a[0]+(b[0]-a[0])*k,y:a[1]+(b[1]-a[1])*k,lift:Math.sin(Math.PI*k)*22};
+   draw();
+   if(k<1)requestAnimationFrame(frame);else{sounds.step();res()}
+  })(t0);
+ });
+}
+async function move(pi,i,d){
+ const p=players[pi],old=p.tokens[i],target=old===-1?0:old+d,g=gen;
+ busy=true;selectable=[];document.getElementById("roll").disabled=true;
+ for(let v=old;v<target;){const n=v===-1?0:v+1;await hop(pi,i,v,n,g);if(g!==gen)return;v=n}
+ anim=null;busy=false;p.tokens[i]=target;
+ if(target<52){
+  const at=globalPos(pi,target);
+  if(!safe.includes(at)){
+   const enemy=players[1-pi];
+   enemy.tokens.forEach((v,j)=>{if(v>=0&&v<52&&globalPos(1-pi,v)===at){enemy.tokens[j]=-1;sounds.capture();if(pi===0)msg("Bien joué ! Vous avez renvoyé un pion du Bot à sa base.");}});
+  }
+ }
+ if(p.tokens.every(x=>x===57)){finish(pi);return}
+ const six=d===6;dice=null;
+ if(six)msg(pi===0?"Vous avez obtenu un 6 : rejouez !":"Le Bot a obtenu un 6 et rejoue.");
+ else{turn=1-pi;msg(pi===0?"Au tour du Bot.":"À vous de jouer.")}
+ draw();setTurn();
+ if(turn===1)setTimeout(botTurn,six?700:850);
+}
+function finish(pi){finished=true;pi===0?sounds.win():sounds.lose();draw();document.getElementById("modalTitle").textContent=pi===0?"Vous avez gagné !":"Le Bot a gagné";document.getElementById("modalText").textContent=pi===0?"Bravo ! Vous avez terminé vos quatre pions avant le Bot. Cette partie est gratuite et ne génère aucun retrait.":"Le Bot a terminé ses quatre pions en premier. Vous pouvez relancer une partie gratuite.";document.getElementById("modal").classList.remove("hidden");document.getElementById("roll").disabled=true}
+function afterRoll(){
+ const pi=turn,moves=legal(pi,dice);document.getElementById("diceTitle").textContent=(pi===0?"Vous : ":"Bot : ")+dice;
+ if(moves.length===0){msg(pi===0?"Aucun pion ne peut avancer.":"Le Bot ne peut pas avancer.");const six=dice===6;dice=null;turn=1-pi;draw();setTurn();if(turn===1)setTimeout(botTurn,700);else if(six)msg("Vous n'avez aucun mouvement, le tour passe au Bot.");return}
+ if(pi===0){selectable=moves;msg(moves.length===1?"Touchez le pion entouré pour le déplacer.":"Choisissez le pion que vous souhaitez déplacer.");document.getElementById("actionHint").textContent="Touchez un pion entouré en jaune.";draw();setTurn()}
+ else{setTimeout(()=>botChoose(moves),550)}
+}
+function botChoose(moves){
+ if(finished||turn!==1||dice===null)return;
+ let chosen=moves[0],best=-999;
+ moves.forEach(i=>{
+  const pos=players[1].tokens[i],next=pos===-1?0:pos+dice;
+  let score=0;
+  if(pos===-1)score=botDifficulty==="medium"?35:5;
+  else score=next;
+  if(next===57)score+=100;
+  if(next<52){const g=globalPos(1,next);if(players[0].tokens.some(v=>v>=0&&v<52&&globalPos(0,v)===g))score+=botDifficulty==="medium"?75:0;}
+  if(botDifficulty==="easy")score+=Math.random()*40;
+  if(score>best){best=score;chosen=i}
+ });
+ move(1,chosen,dice);
+}
+function botTurn(){if(finished||turn!==1)return;rollBot()}
+function rollBot(){
+ if(busy||dice!==null)return;
+ busy=true;const v=1+Math.floor(Math.random()*6);
+ throwDie(v,()=>{dice=v;busy=false;msg("Le Bot a obtenu "+v+".");afterRoll()});
+}
+function point(e){const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*600/rect.width,y=(e.clientY-rect.top)*600/rect.height;return [x,y]}
+canvas.addEventListener("click",e=>{
+ if(turn!==0||dice===null||busy||finished)return;
+ const [x,y]=point(e);let hit=-1,dist=1e9;
+ players[0].tokens.forEach((pos,i)=>{if(!selectable.includes(i))return;let px,py;if(pos===-1){px=players[0].base[i][1]*C;py=players[0].base[i][0]*C}else if(pos>=52){const h=players[0].home[pos-52];px=(h[1]+.5)*C;py=(h[0]+.5)*C}else{const g=globalPos(0,pos);px=(path[g][1]+.5)*C;py=(path[g][0]+.5)*C}const d=Math.hypot(px-x,py-y);if(d<26&&d<dist){hit=i;dist=d}});
+ if(hit>=0){const d=dice;move(0,hit,d);document.getElementById("actionHint").textContent="La partie continue."}
+});
+document.getElementById("roll").addEventListener("click",rollDice);
+document.getElementById("back").addEventListener("click",()=>location.href="ludo.html");
+document.getElementById("restart").addEventListener("click",()=>reset());
+document.getElementById("again").addEventListener("click",()=>{document.getElementById("modal").classList.add("hidden");reset()});
+document.getElementById("leave").addEventListener("click",()=>location.href="ludo.html");
+document.getElementById("rules").addEventListener("click",()=>document.getElementById("rulesModal").classList.remove("hidden"));
+document.getElementById("closeRules").addEventListener("click",()=>document.getElementById("rulesModal").classList.add("hidden"));
+function reset(){gen++;anim=null;players.forEach(p=>p.tokens=[-1,-1,-1,-1]);turn=0;dice=null;selectable=[];busy=false;finished=false;document.getElementById("diceTitle").textContent="Touchez le dé";document.getElementById("actionHint").textContent="Il faut un 6 pour sortir un pion.";document.getElementById("modal").classList.add("hidden");msg("Nouvelle partie. Bonne chance !");draw();setTurn()}
+document.getElementById("sound").addEventListener("click",e=>{muted=!muted;e.currentTarget.textContent=muted?"Muet":"Son";e.currentTarget.setAttribute("aria-label",muted?"Activer le son":"Couper le son")});
+draw();setTurn();
+</script>
+</body>
+</html>
