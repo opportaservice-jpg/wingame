@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10163a">
+<title>Retrait - WINGAME</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#10163a;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
+.shell{max-width:460px;margin:auto;padding:16px 18px calc(28px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.back{width:44px;height:44px;border-radius:50%;background:#1b2350;color:#fff;display:flex;align-items:center;justify-content:center}
+h1{margin:0;font-size:22px}
+.error,.success{display:none;margin-bottom:12px;padding:12px;border-radius:12px;font-size:14px}
+.error{background:#fdecea;color:#8f1c13}.success{background:#e7f6ee;color:#05603a}
+.field-label{display:block;margin-bottom:8px;font-size:14px;font-weight:700}
+.amount-wrap,.phone{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border:1px solid #3a457f;border-radius:14px;background:#1b2350}
+.amount-wrap:focus-within,.phone:focus-within{border-color:#ffc62b}
+input{flex:1;min-width:0;border:0;outline:0;background:none;color:#fff;font:inherit;font-size:17px}
+input::placeholder{color:#aab4dd}
+#amount{font-size:24px;font-weight:900}
+.currency,.prefix{font-weight:700;color:#ffc62b}
+.hint{margin:6px 0 0;font-size:12px;color:#aab4dd}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 22px}
+.quick button{flex:1 0 28%;height:44px;border:1px solid #3a457f;border-radius:12px;background:none;color:#fff;font:inherit;font-weight:700}
+.quick button:active{background:#ffc62b;color:#10163a}
+button:focus-visible,a:focus-visible{outline:2px solid #ffc62b;outline-offset:2px}
+.summary{margin:20px 0 16px;padding:14px 16px;border-radius:16px;background:#1b2350}
+.sumrow{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;color:#c9d1f5}
+.sumrow strong{color:#fff}
+.total{margin-top:6px;padding-top:10px;border-top:1px solid #3a457f;font-size:17px;font-weight:700}
+.total strong{color:#ffc62b}
+.submit{width:100%;height:54px;border:0;border-radius:14px;background:#ffc62b;color:#10163a;font:inherit;font-size:16px;font-weight:800}
+.submit:disabled{opacity:.6}
+.secure,.notice{margin-top:12px;font-size:12px;line-height:1.5;color:#aab4dd;text-align:center}
+.secure span{display:none}
+header{display:flex;align-items:center;gap:12px;max-width:460px;margin:auto;padding:16px 18px 0}
+header .back{border:0;cursor:pointer}header strong{font-size:22px}header small{display:none}
+.wrap{max-width:460px;margin:auto;padding:16px 18px calc(28px + env(safe-area-inset-bottom,0px))}
+.hidden{display:none}
+.balance{background:#ffc62b;color:#10163a;border-radius:20px;padding:18px;margin-bottom:20px}
+.balance small{display:block;font-weight:600}.balance>strong{display:block;font-size:32px;font-weight:900}.meta{font-size:12px}
+.section-title{font-size:16px;font-weight:800;margin-bottom:6px}
+.sub,.help{font-size:12px;color:#aab4dd;margin:6px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.operator{padding:8px;border:1px solid #3a457f;border-radius:16px;background:#1b2350;color:#fff;font:inherit;cursor:pointer}
+.logoarea{height:72px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;padding:8px}
+.logoarea img{max-width:100%;max-height:100%}
+.opname{display:flex;justify-content:space-between;padding:8px 4px 2px;font-weight:700;font-size:14px}
+.selected{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#1b2350;margin-bottom:18px}
+.selected img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:12px;padding:6px}
+.selected small{display:block;color:#aab4dd}
+form label{display:block;margin:14px 0 6px;font-size:14px;font-weight:700}
+form label span{color:#aab4dd!important}
+form input{display:block;width:100%;height:54px;padding:0 16px;border:1px solid #3a457f;border-radius:14px;background:#1b2350}
+form input:focus{border-color:#ffc62b}
+.amounts{display:flex;gap:8px;margin-top:10px}
+.chip{flex:1;height:44px;border:1px solid #3a457f;border-radius:12px;background:none;color:#fff;font:inherit;font-weight:700}
+.sumrow b{text-align:right}
+.alert{padding:12px;border-radius:12px;font-size:14px;margin-bottom:12px}
+.alert.error{display:block;background:#fdecea;color:#8f1c13}.alert.success{display:block;background:#e7f6ee;color:#05603a}
+.btn,.secondary{width:100%;height:54px;border-radius:14px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.btn{border:0;background:#ffc62b;color:#10163a}.btn:disabled{opacity:.6}
+.secondary{margin-top:10px;border:1px solid #3a457f;background:none;color:#fff}
+.codebox{padding:18px;border:2px dashed #ffc62b;border-radius:16px;text-align:center;font-size:30px;font-weight:900;letter-spacing:4px;overflow-wrap:anywhere}
+.foot{display:none}
+</style>
+</head>
+<body>
+<header><button class="back" id="backBtn" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="headtxt"><strong>Retrait</strong><small>WINGAME · Portefeuille</small></div></header>
+<main class="wrap">
+ <div class="balance"><small>Solde disponible</small><strong id="balance">— FCFA</strong><div class="meta" id="balanceMeta">Chargement de votre portefeuille…</div></div>
+ <section id="chooseView">
+  <div class="section-title">Choisissez votre opérateur</div>
+  <p class="sub" id="countryLine">Les moyens de retrait disponibles dans votre pays.</p>
+  <div id="operatorGrid" class="grid"></div>
+  <div class="notice">Sélectionnez un opérateur pour afficher le formulaire de retrait. Les demandes sont traitées par l'administration après vérification.</div>
+ </section>
+ <section id="formView" class="hidden">
+  <div class="panel">
+   <div class="selected"><img id="selectedLogo" alt=""><div><strong id="selectedName"></strong><small id="selectedCountry"></small></div></div>
+   <div class="section-title">Informations du retrait</div>
+   <form id="withdrawForm">
+    <label for="phone">Numéro de réception</label>
+    <input id="phone" inputmode="numeric" autocomplete="tel-national" placeholder="Votre numéro mobile" required>
+    <div class="help" id="phoneHelp"></div>
+    <label for="beneficiary">Nom du bénéficiaire <span style="font-weight:400;color:#8492a2">(facultatif)</span></label>
+    <input id="beneficiary" maxlength="100" autocomplete="name" placeholder="Nom associé au compte mobile">
+    <label for="amount">Montant à retirer (FCFA)</label>
+    <input id="amount" type="number" min="500" step="1" inputmode="numeric" placeholder="Ex. 2000" required>
+    <div class="amounts"><button type="button" class="chip" data-amount="500">500</button><button type="button" class="chip" data-amount="1000">1 000</button><button type="button" class="chip" data-amount="2000">2 000</button><button type="button" class="chip" data-amount="5000">5 000</button></div>
+    <div class="summary"><div class="sumrow"><span>Minimum de retrait</span><b id="minimum">500 FCFA</b></div><div class="sumrow"><span>Montant demandé</span><b id="requested">—</b></div><div class="sumrow"><span>Solde disponible après réservation</span><b id="after">—</b></div><div class="help" id="rulesLine"></div></div>
+    <div id="formMessage" aria-live="polite"></div>
+    <button class="btn" id="submitBtn" type="submit">Confirmer le retrait</button>
+    <button class="secondary" type="button" id="cancelBtn">Changer d’opérateur</button>
+   </form>
+  </div>
+ </section>
+ <section id="doneView" class="hidden">
+  <div class="panel">
+   <div class="alert success">Votre demande de retrait a été enregistrée.</div>
+   <div class="section-title">Code de demande</div>
+   <div class="codebox" id="requestCode">----</div>
+   <p class="sub">Conservez ce code pour retrouver votre demande auprès du support. Il sert uniquement à identifier la demande et ne constitue pas une preuve de paiement.</p>
+   <div class="summary" id="doneSummary"></div>
+   <button class="btn" id="copyCode">Copier le code</button>
+   <button class="secondary" id="newWithdrawal">Retour au portefeuille</button>
+  </div>
+ </section>
+ <div class="foot">WINGAME · Transactions sécurisées</div>
+</main>
+<script>
+const API="https://kbfnuyojfmhohdbhmmyx.supabase.co/functions/v1/games-withdrawal";
+const LOGOS={
+ orange_money:"assets/orange-money.svg",
+ moov_money:"assets/moov-money.svg",
+ wave:"assets/wave.svg",
+ mtn:"assets/mtn.svg",
+ t_money:"assets/t-money.svg"
+};
+const state={data:null,operator:null,code:null};
+const $=id=>document.getElementById(id);
+function getToken(){
+ const keys=["cargil_session_token","wingame_token","wingame_session","games_token","games_session"];
+ for(const k of keys){
+  let v=localStorage.getItem(k)||sessionStorage.getItem(k);
+  if(!v)continue;
+  try{const j=JSON.parse(v);v=j.token||j.access_token||v}catch{}
+  if(typeof v==="string"&&v.length>30)return v;
+ }
+ return "";
+}
+async function api(action,extra={}){
+ const token=getToken();
+ if(!token)throw new Error("Votre session WINGAME est introuvable. Connectez-vous à nouveau.");
+ const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action,...extra})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||j.success===false)throw new Error(j.error||"Une erreur est survenue.");
+ return j;
+}
+function money(n){return Number(n||0).toLocaleString("fr-FR")+" FCFA"}
+function logo(code){return LOGOS[code]||"assets/mtn.svg"}
+function show(id){["chooseView","formView","doneView"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function setMessage(message,type="error"){$("formMessage").innerHTML=message?'<div class="alert '+type+'">'+message.replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]))+'</div>':""}
+function renderOperators(){
+ const d=state.data; $("countryLine").textContent="Pays détecté : "+d.player.country_name+". Choisissez votre moyen de réception.";
+ $("balance").textContent=money(d.wallet.available);
+ $("balanceMeta").textContent="Solde total : "+money(d.wallet.balance)+" · Montant réservé : "+money(d.wallet.reserved);
+ $("operatorGrid").innerHTML="";
+ d.operators.forEach(op=>{
+  const b=document.createElement("button");b.type="button";b.className="operator";
+  const img=document.createElement("img");img.src=logo(op.code);img.alt=op.name;
+  const area=document.createElement("div");area.className="logoarea";area.appendChild(img);
+  const label=document.createElement("div");label.className="opname";label.innerHTML="<span></span><span class='chev'>›</span>";label.firstChild.textContent=op.name;
+  b.append(area,label);b.addEventListener("click",()=>selectOperator(op));$("operatorGrid").appendChild(b);
+ });
+}
+function selectOperator(op){
+ state.operator=op;$("selectedLogo").src=logo(op.code);$("selectedLogo").alt=op.name;$("selectedName").textContent=op.name;$("selectedCountry").textContent=state.data.player.country_name;
+ $("phone").value="";$("beneficiary").value="";$("amount").value="";$("minimum").textContent=money(state.data.settings.minimum);
+ $("phoneHelp").textContent="Indicatif du pays : "+state.data.player.dial_code+" · Saisissez "+state.data.player.phone_digits+" chiffres.";
+ $("rulesLine").textContent="Horaires : "+state.data.settings.start+"–"+state.data.settings.end+" · Limite quotidienne : "+state.data.settings.daily_limit+" demande(s).";
+ updateAmount();setMessage("");show("formView");
+}
+function updateAmount(){
+ const n=Number($("amount").value||0);$("requested").textContent=n>0?money(n):"—";
+ $("after").textContent=n>0?money(Math.max(0,state.data.wallet.available-n)):money(state.data.wallet.available);
+}
+$("amount").addEventListener("input",updateAmount);
+document.querySelectorAll("[data-amount]").forEach(b=>b.addEventListener("click",()=>{$("amount").value=b.dataset.amount;updateAmount()}));
+$("cancelBtn").addEventListener("click",()=>show("chooseView"));
+$("backBtn").addEventListener("click",()=>{if(! $("formView").classList.contains("hidden"))show("chooseView");else location.href="portefeuille.html"});
+$("withdrawForm").addEventListener("submit",async e=>{
+ e.preventDefault();setMessage("");
+ const amount=Number($("amount").value),phone=$("phone").value.replace(/\D/g,"");
+ if(!Number.isSafeInteger(amount)||amount<state.data.settings.minimum){setMessage("Le montant minimum est de "+money(state.data.settings.minimum)+".");return}
+ if(amount>state.data.wallet.available){setMessage("Votre solde disponible est insuffisant.");return}
+ if(phone.length!==state.data.player.phone_digits){setMessage("Le numéro doit contenir exactement "+state.data.player.phone_digits+" chiffres.");return}
+ $("submitBtn").disabled=true;$("submitBtn").textContent="Envoi en cours…";
+ try{
+  const r=await api("create",{operator_id:state.operator.id,amount,phone,beneficiary_name:$("beneficiary").value.trim()});
+  state.code=r.request_code;$("requestCode").textContent=r.request_code;
+  $("doneSummary").innerHTML="<div class='sumrow'><span>Opérateur</span><b>"+state.operator.name+"</b></div><div class='sumrow'><span>Montant</span><b>"+money(amount)+"</b></div><div class='sumrow'><span>Numéro</span><b>"+state.data.player.dial_code+phone+"</b></div><div class='sumrow'><span>Statut</span><b>En attente</b></div>";
+  show("doneView");
+ }catch(err){setMessage(err.message)}
+ finally{$("submitBtn").disabled=false;$("submitBtn").textContent="Confirmer le retrait"}
+});
+$("copyCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.code);$("copyCode").textContent="Code copié"}catch{$("copyCode").textContent="Code : "+state.code}});
+$("newWithdrawal").addEventListener("click",()=>location.href="portefeuille.html");
+(async()=>{
+ try{state.data=await api("options");renderOperators();show("chooseView")}
+ catch(e){$("chooseView").innerHTML='<div class="alert error">'+e.message+'</div><button class="secondary" onclick="location.href=\'connexion.html\'">Aller à la connexion</button>';$("balance").textContent="Indisponible";$("balanceMeta").textContent="Connectez-vous pour continuer."}
+})();
+</script>
+</body>
+</html>
