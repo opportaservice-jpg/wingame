@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10163a">
+<title>Dépôt — WINGAME</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#10163a;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
+.shell{max-width:460px;margin:auto;padding:16px 18px calc(28px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.back{width:44px;height:44px;border-radius:50%;background:#1b2350;color:#fff;display:flex;align-items:center;justify-content:center}
+h1{margin:0;font-size:22px}
+.error,.success{display:none;margin-bottom:12px;padding:12px;border-radius:12px;font-size:14px}
+.error{background:#fdecea;color:#8f1c13}.success{background:#e7f6ee;color:#05603a}
+.field-label{display:block;margin-bottom:8px;font-size:14px;font-weight:700}
+.amount-wrap,.phone{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border:1px solid #3a457f;border-radius:14px;background:#1b2350}
+.amount-wrap:focus-within,.phone:focus-within{border-color:#ffc62b}
+input{flex:1;min-width:0;border:0;outline:0;background:none;color:#fff;font:inherit;font-size:17px}
+input::placeholder{color:#aab4dd}
+#amount{font-size:24px;font-weight:900}
+.currency,.prefix{font-weight:700;color:#ffc62b}
+.hint{margin:6px 0 0;font-size:12px;color:#aab4dd}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 22px}
+.quick button{flex:1 0 28%;height:44px;border:1px solid #3a457f;border-radius:12px;background:none;color:#fff;font:inherit;font-weight:700}
+.quick button:active{background:#ffc62b;color:#10163a}
+button:focus-visible,a:focus-visible{outline:2px solid #ffc62b;outline-offset:2px}
+.summary{margin:20px 0 16px;padding:14px 16px;border-radius:16px;background:#1b2350}
+.sumrow{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;color:#c9d1f5}
+.sumrow strong{color:#fff}
+.total{margin-top:6px;padding-top:10px;border-top:1px solid #3a457f;font-size:17px;font-weight:700}
+.total strong{color:#ffc62b}
+.submit{width:100%;height:54px;border:0;border-radius:14px;background:#ffc62b;color:#10163a;font:inherit;font-size:16px;font-weight:800}
+.submit:disabled{opacity:.6}
+.secure,.notice{margin-top:12px;font-size:12px;line-height:1.5;color:#aab4dd;text-align:center}
+.secure span{display:none}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top"><a class="back" href="portefeuille.html" aria-label="Retour au portefeuille"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><h1>Faire un dépôt</h1></header>
+<div id="errorBox" class="error" role="alert"></div>
+<div id="successBox" class="success" role="status"></div>
+
+<section class="card">
+<form id="depositForm">
+<label class="field-label" for="amount">Montant à déposer</label>
+<div class="amount-wrap"><input id="amount" name="amount" type="number" inputmode="numeric" min="500" step="1" value="1000" required><span class="currency">FCFA</span></div>
+<div class="hint">Dépôt minimum : 500 FCFA.</div>
+<div class="quick" aria-label="Montants rapides">
+<button type="button" data-amount="500">500 F</button>
+<button type="button" data-amount="1000">1 000 F</button>
+<button type="button" data-amount="2000">2 000 F</button>
+<button type="button" data-amount="5000">5 000 F</button>
+<button type="button" data-amount="10000">10 000 F</button>
+</div>
+<label class="field-label" for="payerPhone">Numéro de paiement Mobile Money</label>
+<div class="phone"><span class="prefix" id="prefix">Indicatif du pays</span><input id="payerPhone" name="payer_phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Votre numéro Mobile Money" required></div>
+<div class="hint" id="countryHint">Le pays est automatiquement déterminé depuis votre compte WINGAME.</div>
+<div class="summary">
+<div class="sumrow"><span>Montant du dépôt</span><strong id="summaryAmount">1 000 FCFA</strong></div>
+<div class="sumrow"><span>Frais de dépôt</span><strong class="zero">0 FCFA</strong></div>
+<div class="sumrow total"><span>Total à payer</span><strong id="totalAmount">1 000 FCFA</strong></div>
+</div>
+<button class="submit" id="submitBtn" type="submit">Continuer vers le paiement</button>
+<div class="secure"><span aria-hidden="true">●</span><div><b>Paiement sécurisé.</b> Vous serez redirigé vers la page de paiement SasPay. Ne fermez pas la page avant d'avoir terminé le paiement.</div></div>
+<div class="notice">Votre portefeuille sera crédité uniquement après confirmation du paiement par SasPay. Une demande en attente ne crédite pas votre solde.</div>
+</form>
+</section>
+</main>
+<script>
+"use strict";
+const API="https://kbfnuyojfmhohdbhmmyx.supabase.co/functions/v1/games-create-deposit";
+const TOKEN_KEY="cargil_session_token";
+const $=id=>document.getElementById(id);
+const countryInfo={BF:{name:"Burkina Faso",dial:"+226",digits:8},CI:{name:"Côte d’Ivoire",dial:"+225",digits:10},BJ:{name:"Bénin",dial:"+229",digits:10},TG:{name:"Togo",dial:"+228",digits:8}};
+function format(n){return new Intl.NumberFormat("fr-FR").format(Number(n||0))+" FCFA";}
+function showError(message){$("errorBox").textContent=message;$("errorBox").style.display="block";$("successBox").style.display="none";}
+function hideMessages(){$("errorBox").style.display="none";$("successBox").style.display="none";}
+function getPlayer(){try{return JSON.parse(localStorage.getItem("cargil_player")||"{}");}catch(_){return {};}}
+const player=getPlayer();const country=countryInfo[String(player.country_code||"").toUpperCase()];
+if(!localStorage.getItem(TOKEN_KEY)){location.replace("index.html");}
+if(country){$("prefix").textContent=country.dial;$("countryHint").textContent=country.name+" · "+country.digits+" chiffres. Le pays vient de votre compte WINGAME.";const phone=String(player.phone_e164||"");if(phone.startsWith(country.dial))$("payerPhone").value=phone.slice(country.dial.length);}
+else{$("prefix").textContent="Compte WINGAME";}
+function updateTotal(){const value=Math.max(0,Number($("amount").value||0));$("summaryAmount").textContent=format(value);$("totalAmount").textContent=format(value);}
+$("amount").addEventListener("input",updateTotal);
+document.querySelectorAll("[data-amount]").forEach(button=>button.addEventListener("click",()=>{$("amount").value=button.dataset.amount;updateTotal();}));
+$("depositForm").addEventListener("submit",async event=>{
+ event.preventDefault();hideMessages();
+ const amount=Number($("amount").value),payerPhone=$("payerPhone").value.replace(/[^0-9]/g,"");
+ if(!Number.isSafeInteger(amount)||amount<500){showError("Le montant minimum du dépôt est de 500 FCFA.");return;}
+ if(country&&payerPhone.length!==country.digits){showError("Saisissez un numéro de "+country.digits+" chiffres pour "+country.name+".");return;}
+ if(!payerPhone){showError("Saisissez le numéro Mobile Money à utiliser pour le paiement.");return;}
+ const token=localStorage.getItem(TOKEN_KEY);if(!token){location.replace("index.html");return;}
+ const button=$("submitBtn");button.disabled=true;button.textContent="Préparation du paiement…";
+ try{
+  const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({amount,payer_phone:payerPhone})});
+  let data={};try{data=await response.json();}catch(_){}
+  if(response.status===401){localStorage.removeItem(TOKEN_KEY);localStorage.removeItem("cargil_session_expiry");localStorage.removeItem("cargil_player");location.replace("index.html");return;}
+  if(!response.ok||!data.success||!data.deposit?.checkout_url)throw new Error(data.error||"Impossible de préparer le paiement.");
+  $("successBox").textContent="Demande créée. Redirection vers SasPay…";$("successBox").style.display="block";
+  location.assign(data.deposit.checkout_url);
+ }catch(error){showError(error.message||"Une erreur est survenue. Réessayez.");button.disabled=false;button.textContent="Continuer vers le paiement";}
+});
+updateTotal();
+</script>
+</body>
+</html>
