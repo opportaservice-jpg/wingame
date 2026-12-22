@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10163a">
+<title>Accueil — WINGAME</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#10163a;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
+.shell{max-width:460px;margin:auto;padding:18px 18px calc(96px + env(safe-area-inset-bottom,0px))}
+a{color:#c9d1f5}button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.topbar,.brand,.top-actions{display:flex;align-items:center;gap:10px}
+.topbar{justify-content:space-between}
+.brand img{width:40px;height:40px;border-radius:10px}
+.brandname{font-size:20px;font-weight:900;letter-spacing:1px}
+.icon-btn,.avatar{width:44px;height:44px;border-radius:50%;border:0;background:#1b2350;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800}
+.avatar{background:#2c3875}
+h1{margin:20px 0 12px;font-size:20px}h2{margin:22px 0 12px;font-size:16px}
+.balance-card{background:linear-gradient(135deg,#ffd454,#ffbe1a);color:#10163a;border-radius:22px;padding:20px;box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.balance-top{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.balance-amount{margin:6px 0 16px;font-size:36px;font-weight:900;font-variant-numeric:tabular-nums}
+.currency{font-size:16px;margin-left:6px}
+.loading{font-size:24px}
+.balance-actions{display:flex;gap:10px}
+.action{flex:1;height:48px;border-radius:12px;border:2px solid #10163a;font-weight:800}
+.primary{background:#10163a;color:#fff}.secondary{background:transparent;color:#10163a}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;min-width:0;background:#1b2350;border-radius:16px;padding:12px 4px;text-align:center}
+.stat-value{font-size:19px;font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.stat-label{font-size:12px;color:#c9d1f5}
+.games{display:flex;flex-direction:column;gap:10px}
+.game-card{display:flex;align-items:center;gap:14px;background:#1b2350;border-radius:16px;padding:12px}
+.game-art{width:76px;height:76px;flex:none;display:flex;align-items:center;justify-content:center}
+.game-card h3{flex:1;margin:0;font-size:17px}
+.play{padding:12px 18px;border-radius:10px;background:#ffc62b;color:#10163a;font-weight:800;font-size:14px;text-decoration:none}
+.error-box{display:none;margin-top:14px;padding:12px;border-radius:12px;background:#fdecea;color:#8f1c13;font-size:14px}
+.retry{display:block;margin-top:8px;border:0;border-radius:8px;padding:10px 14px;background:#8f1c13;color:#fff}
+.help-link{display:block;margin-top:14px;padding:14px;text-align:center;font-size:14px}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0a0f2a;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;font-size:12px;font-weight:700;text-decoration:none}
+.nav-item.active{color:#ffc62b}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><img src="/icon-192.png" alt=""><div class="brandname">WINGAME</div></div>
+    <div class="top-actions">
+      <button class="icon-btn" id="refreshBtn" title="Actualiser les données" aria-label="Actualiser"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
+      <a class="avatar" id="avatar" href="profil.html" aria-label="Mon profil">J</a>
+      <button class="icon-btn" id="logoutBtn" title="Déconnexion" aria-label="Déconnexion"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button>
+    </div>
+  </header>
+
+  <div class="error-box" id="errorBox" role="alert"></div>
+  <h1 id="welcomeTitle">Bienvenue</h1>
+
+  <section class="balance-card" aria-live="polite">
+    <div class="balance-top"><span class="balance-label">Solde disponible</span><span class="balance-label" id="walletState">Synchronisation…</span></div>
+    <div class="balance-amount"><span id="balanceValue" class="loading">Chargement…</span><span class="currency">FCFA</span></div>
+    <div class="balance-actions">
+      <button class="action primary" type="button" id="depositBtn">Dépôt</button>
+      <button class="action secondary" type="button" id="withdrawBtn">Retrait</button>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Statistiques du joueur">
+    <div class="stat"><div class="stat-label">Gains (FCFA)</div><div class="stat-value" id="gainsValue">—</div></div>
+    <div class="stat"><div class="stat-label">Parties</div><div class="stat-value" id="playedValue">—</div></div>
+    <div class="stat"><div class="stat-label">Victoires</div><div class="stat-value" id="winsValue">—</div></div>
+  </section>
+
+  <section>
+    <h2>Choisir un jeu</h2>
+    <div class="games" id="gamesList">
+      <p>Chargement des jeux…</p>
+    </div>
+  </section>
+
+  <a class="help-link" href="assistance.html">Besoin d’aide ? Contacter l’assistance</a>
+</div>
+
+<nav class="bottom-nav" aria-label="Navigation principale">
+  <a class="nav-item active" href="accueil.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>Accueil</a>
+  <a class="nav-item" href="portefeuille.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3zM16 12h2"/></svg>Portefeuille</a>
+  <a class="nav-item" href="historique.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</a>
+  <a class="nav-item" href="profil.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-8 15-8 16 0"/></svg>Profil</a>
+</nav>
+
+<script>
+"use strict";
+const DASHBOARD_URL = "https://kbfnuyojfmhohdbhmmyx.supabase.co/functions/v1/games-dashboard";
+const AUTH_URL = "https://kbfnuyojfmhohdbhmmyx.supabase.co/functions/v1/games-auth";
+const TOKEN_KEY = "cargil_session_token";
+const PLAYER_KEY = "cargil_player";
+const $ = (id) => document.getElementById(id);
+const money = (value) => new Intl.NumberFormat("fr-FR").format(Number(value || 0));
+function getToken(){ return localStorage.getItem(TOKEN_KEY) || ""; }
+function showError(message){
+  const box=$("errorBox"); box.style.display="block";
+  box.textContent=message;
+  const retry=document.createElement("button"); retry.className="retry"; retry.textContent="Réessayer"; retry.onclick=loadDashboard;
+  box.appendChild(retry);
+}
+function clearError(){ $("errorBox").style.display="none"; $("errorBox").textContent=""; }
+async function post(url, body, token){
+  const headers={"Content-Type":"application/json"};
+  if(token) headers.Authorization="Bearer "+token;
+  const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(body)});
+  let data={}; try{data=await response.json();}catch(_){}
+  if(!response.ok){const e=new Error(data.error || "Une erreur est survenue.");e.status=response.status;throw e;}
+  return data;
+}
+// Adresses des pages de jeu : à adapter aux noms de vos fichiers.
+const GAMES={
+  ludo:{page:"ludo.html"},
+  checkers:{page:"dames.html"},
+  tic_tac_toe:{page:"morpion.html"}
+};
+const ART={ludo:'<svg width="76" height="76" viewBox="0 0 80 80" aria-hidden="true"><rect x="2" y="2" width="76" height="76" rx="6" fill="#fdfbf4" stroke="#8a6a3a" stroke-width="3"/><rect x="4" y="4" width="27" height="27" fill="#d92332"/><rect x="8" y="8" width="19" height="19" rx="4" fill="#fff"/><ellipse cx="13" cy="22" rx="5" ry="2" fill="#0006"/><path d="M8.5 21Q12 18 11 15H15Q14 18 17.5 21Z" fill="#d92332" stroke="#222" stroke-width=".6"/><circle cx="13" cy="13.5" r="3.3" fill="#d92332" stroke="#222" stroke-width=".6"/><circle cx="12" cy="12.4" r="1" fill="#fffa"/><ellipse cx="22" cy="22" rx="5" ry="2" fill="#0006"/><path d="M17.5 21Q21 18 20 15H24Q23 18 26.5 21Z" fill="#d92332" stroke="#222" stroke-width=".6"/><circle cx="22" cy="13.5" r="3.3" fill="#d92332" stroke="#222" stroke-width=".6"/><circle cx="21" cy="12.4" r="1" fill="#fffa"/><rect x="49" y="4" width="27" height="27" fill="#12934a"/><rect x="53" y="8" width="19" height="19" rx="4" fill="#fff"/><ellipse cx="58" cy="22" rx="5" ry="2" fill="#0006"/><path d="M53.5 21Q57 18 56 15H60Q59 18 62.5 21Z" fill="#12934a" stroke="#222" stroke-width=".6"/><circle cx="58" cy="13.5" r="3.3" fill="#12934a" stroke="#222" stroke-width=".6"/><circle cx="57" cy="12.4" r="1" fill="#fffa"/><ellipse cx="67" cy="22" rx="5" ry="2" fill="#0006"/><path d="M62.5 21Q66 18 65 15H69Q68 18 71.5 21Z" fill="#12934a" stroke="#222" stroke-width=".6"/><circle cx="67" cy="13.5" r="3.3" fill="#12934a" stroke="#222" stroke-width=".6"/><circle cx="66" cy="12.4" r="1" fill="#fffa"/><rect x="4" y="49" width="27" height="27" fill="#1769d6"/><rect x="8" y="53" width="19" height="19" rx="4" fill="#fff"/><ellipse cx="13" cy="67" rx="5" ry="2" fill="#0006"/><path d="M8.5 66Q12 63 11 60H15Q14 63 17.5 66Z" fill="#1769d6" stroke="#222" stroke-width=".6"/><circle cx="13" cy="58.5" r="3.3" fill="#1769d6" stroke="#222" stroke-width=".6"/><circle cx="12" cy="57.4" r="1" fill="#fffa"/><ellipse cx="22" cy="67" rx="5" ry="2" fill="#0006"/><path d="M17.5 66Q21 63 20 60H24Q23 63 26.5 66Z" fill="#1769d6" stroke="#222" stroke-width=".6"/><circle cx="22" cy="58.5" r="3.3" fill="#1769d6" stroke="#222" stroke-width=".6"/><circle cx="21" cy="57.4" r="1" fill="#fffa"/><rect x="49" y="49" width="27" height="27" fill="#f4b400"/><rect x="53" y="53" width="19" height="19" rx="4" fill="#fff"/><ellipse cx="58" cy="67" rx="5" ry="2" fill="#0006"/><path d="M53.5 66Q57 63 56 60H60Q59 63 62.5 66Z" fill="#f4b400" stroke="#222" stroke-width=".6"/><circle cx="58" cy="58.5" r="3.3" fill="#f4b400" stroke="#222" stroke-width=".6"/><circle cx="57" cy="57.4" r="1" fill="#fffa"/><ellipse cx="67" cy="67" rx="5" ry="2" fill="#0006"/><path d="M62.5 66Q66 63 65 60H69Q68 63 71.5 66Z" fill="#f4b400" stroke="#222" stroke-width=".6"/><circle cx="67" cy="58.5" r="3.3" fill="#f4b400" stroke="#222" stroke-width=".6"/><circle cx="66" cy="57.4" r="1" fill="#fffa"/><path d="M31 4V31M31 49V76M4 31H31M49 31H76" stroke="#999" stroke-width=".6"/><path d="M37 4V31M37 49V76M4 37H31M49 37H76" stroke="#999" stroke-width=".6"/><path d="M43 4V31M43 49V76M4 43H31M49 43H76" stroke="#999" stroke-width=".6"/><path d="M49 4V31M49 49V76M4 49H31M49 49H76" stroke="#999" stroke-width=".6"/><path d="M40 40L31 31 49 31Z" fill="#12934a"/><path d="M40 40L49 31 49 49Z" fill="#f4b400"/><path d="M40 40L49 49 31 49Z" fill="#1769d6"/><path d="M40 40L31 49 31 31Z" fill="#d92332"/></svg>',
+ checkers:'<svg width="76" height="76" viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="pr" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#8e0f14"/></radialGradient><radialGradient id="pw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9b48e"/></radialGradient></defs><rect width="80" height="80" rx="7" fill="#6b3f1d"/><rect x="4" y="4" width="12" height="12" fill="#f0d9a8"/><rect x="16" y="4" width="12" height="12" fill="#8b5a2b"/><rect x="28" y="4" width="12" height="12" fill="#f0d9a8"/><rect x="40" y="4" width="12" height="12" fill="#8b5a2b"/><rect x="52" y="4" width="12" height="12" fill="#f0d9a8"/><rect x="64" y="4" width="12" height="12" fill="#8b5a2b"/><rect x="4" y="16" width="12" height="12" fill="#8b5a2b"/><rect x="16" y="16" width="12" height="12" fill="#f0d9a8"/><rect x="28" y="16" width="12" height="12" fill="#8b5a2b"/><rect x="40" y="16" width="12" height="12" fill="#f0d9a8"/><rect x="52" y="16" width="12" height="12" fill="#8b5a2b"/><rect x="64" y="16" width="12" height="12" fill="#f0d9a8"/><rect x="4" y="28" width="12" height="12" fill="#f0d9a8"/><rect x="16" y="28" width="12" height="12" fill="#8b5a2b"/><rect x="28" y="28" width="12" height="12" fill="#f0d9a8"/><rect x="40" y="28" width="12" height="12" fill="#8b5a2b"/><rect x="52" y="28" width="12" height="12" fill="#f0d9a8"/><rect x="64" y="28" width="12" height="12" fill="#8b5a2b"/><rect x="4" y="40" width="12" height="12" fill="#8b5a2b"/><rect x="16" y="40" width="12" height="12" fill="#f0d9a8"/><rect x="28" y="40" width="12" height="12" fill="#8b5a2b"/><rect x="40" y="40" width="12" height="12" fill="#f0d9a8"/><rect x="52" y="40" width="12" height="12" fill="#8b5a2b"/><rect x="64" y="40" width="12" height="12" fill="#f0d9a8"/><rect x="4" y="52" width="12" height="12" fill="#f0d9a8"/><rect x="16" y="52" width="12" height="12" fill="#8b5a2b"/><rect x="28" y="52" width="12" height="12" fill="#f0d9a8"/><rect x="40" y="52" width="12" height="12" fill="#8b5a2b"/><rect x="52" y="52" width="12" height="12" fill="#f0d9a8"/><rect x="64" y="52" width="12" height="12" fill="#8b5a2b"/><rect x="4" y="64" width="12" height="12" fill="#8b5a2b"/><rect x="16" y="64" width="12" height="12" fill="#f0d9a8"/><rect x="28" y="64" width="12" height="12" fill="#8b5a2b"/><rect x="40" y="64" width="12" height="12" fill="#f0d9a8"/><rect x="52" y="64" width="12" height="12" fill="#8b5a2b"/><rect x="64" y="64" width="12" height="12" fill="#f0d9a8"/><ellipse cx="22" cy="12" rx="5.2" ry="4.6" fill="#0007"/><circle cx="22" cy="10" r="4.9" fill="url(#pr)"/><circle cx="22" cy="10" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/><ellipse cx="46" cy="12" rx="5.2" ry="4.6" fill="#0007"/><circle cx="46" cy="10" r="4.9" fill="url(#pr)"/><circle cx="46" cy="10" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/><ellipse cx="70" cy="12" rx="5.2" ry="4.6" fill="#0007"/><circle cx="70" cy="10" r="4.9" fill="url(#pr)"/><circle cx="70" cy="10" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/><ellipse cx="10" cy="24" rx="5.2" ry="4.6" fill="#0007"/><circle cx="10" cy="22" r="4.9" fill="url(#pr)"/><circle cx="10" cy="22" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/><ellipse cx="34" cy="24" rx="5.2" ry="4.6" fill="#0007"/><circle cx="34" cy="22" r="4.9" fill="url(#pr)"/><circle cx="34" cy="22" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/><ellipse cx="34" cy="48" rx="5.2" ry="4.6" fill="#0007"/><circle cx="34" cy="46" r="4.9" fill="url(#pr)"/><circle cx="34" cy="46" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/><ellipse cx="70" cy="36" rx="5.2" ry="4.6" fill="#0007"/><circle cx="70" cy="34" r="4.9" fill="url(#pw)"/><circle cx="70" cy="34" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/><ellipse cx="22" cy="60" rx="5.2" ry="4.6" fill="#0007"/><circle cx="22" cy="58" r="4.9" fill="url(#pw)"/><circle cx="22" cy="58" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/><ellipse cx="46" cy="60" rx="5.2" ry="4.6" fill="#0007"/><circle cx="46" cy="58" r="4.9" fill="url(#pw)"/><circle cx="46" cy="58" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/><ellipse cx="10" cy="72" rx="5.2" ry="4.6" fill="#0007"/><circle cx="10" cy="70" r="4.9" fill="url(#pw)"/><circle cx="10" cy="70" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/><ellipse cx="34" cy="72" rx="5.2" ry="4.6" fill="#0007"/><circle cx="34" cy="70" r="4.9" fill="url(#pw)"/><circle cx="34" cy="70" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/><ellipse cx="58" cy="72" rx="5.2" ry="4.6" fill="#0007"/><circle cx="58" cy="70" r="4.9" fill="url(#pw)"/><circle cx="58" cy="70" r="2.8" fill="none" stroke="#0004" stroke-width=".8"/></svg>',
+ tic_tac_toe:'<svg width="76" height="76" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="wd" x2="1" y2="1"><stop stop-color="#c98d4e"/><stop offset="1" stop-color="#7a4a22"/></linearGradient></defs><rect width="80" height="80" rx="7" fill="url(#wd)"/><path d="M29 8V72M53 8V72M8 29H72M8 53H72" stroke="#3b220f" stroke-width="3" stroke-linecap="round"/><path d="M11 11l12 12M23 11l-12 12" transform="translate(1 2)" stroke="#0006" stroke-width="5" stroke-linecap="round"/><path d="M11 11l12 12M23 11l-12 12" stroke="#e5303e" stroke-width="5" stroke-linecap="round"/><path d="M11 11l12 12M23 11l-12 12" stroke="#fff6" stroke-width="1.2" stroke-linecap="round"/><g fill="none"><circle cx="42" cy="43" r="7" stroke="#0006" stroke-width="4.5"/><circle cx="41" cy="41" r="7" stroke="#2a7fe8" stroke-width="4.5"/><circle cx="41" cy="41" r="7" stroke="#fff6" stroke-width="1.2"/></g><path d="M59 59l12 12M71 59l-12 12" transform="translate(1 2)" stroke="#0006" stroke-width="5" stroke-linecap="round"/><path d="M59 59l12 12M71 59l-12 12" stroke="#e5303e" stroke-width="5" stroke-linecap="round"/><path d="M59 59l12 12M71 59l-12 12" stroke="#fff6" stroke-width="1.2" stroke-linecap="round"/><g fill="none"><circle cx="66" cy="19" r="7" stroke="#0006" stroke-width="4.5"/><circle cx="65" cy="17" r="7" stroke="#2a7fe8" stroke-width="4.5"/><circle cx="65" cy="17" r="7" stroke="#fff6" stroke-width="1.2"/></g><path d="M11 59l12 12M23 59l-12 12" transform="translate(1 2)" stroke="#0006" stroke-width="5" stroke-linecap="round"/><path d="M11 59l12 12M23 59l-12 12" stroke="#e5303e" stroke-width="5" stroke-linecap="round"/><path d="M11 59l12 12M23 59l-12 12" stroke="#fff6" stroke-width="1.2" stroke-linecap="round"/></svg>'};
+function drawGame(code,name){
+  const g=GAMES[code];
+  const card=document.createElement("article");card.className="game-card";
+  const art=document.createElement("div");art.className="game-art";
+  art.innerHTML=ART[code]||"";
+  const h=document.createElement("h3");h.textContent=name;
+  card.append(art,h);
+  if(g){const a=document.createElement("a");a.className="play";a.href=g.page;a.textContent="Jouer";a.setAttribute("aria-label","Jouer : "+name);card.append(a);}
+  return card;
+}
+async function loadDashboard(){
+  clearError();
+  const token=getToken();
+  if(!token){location.replace("index.html");return;}
+  $("balanceValue").textContent="Chargement…";
+  try{
+    const data=await post(DASHBOARD_URL,{},token);
+    const player=data.player||{}, wallet=data.wallet||{}, stats=data.stats||{};
+    const name=player.username||"Joueur";
+    $("welcomeTitle").textContent="Bonjour, "+name;
+    
+    $("avatar").textContent=(name.trim()[0]||"J").toUpperCase();
+    $("balanceValue").textContent=money(wallet.available_xof);
+    $("walletState").textContent="Mis à jour";
+    $("gainsValue").textContent=money(stats.total_winnings_xof);
+    $("playedValue").textContent=money(stats.played);
+    $("winsValue").textContent=money(stats.wins);
+    const list=$("gamesList");list.replaceChildren();
+    (data.games||[]).forEach(g=>list.appendChild(drawGame(g.code,g.display_name)));
+    if(!(data.games||[]).length){list.textContent="Aucun jeu n'est actuellement disponible.";}
+    localStorage.setItem(PLAYER_KEY,JSON.stringify(player));
+  }catch(error){
+    if(error.status===401){localStorage.removeItem(TOKEN_KEY);localStorage.removeItem("cargil_session_expiry");localStorage.removeItem(PLAYER_KEY);location.replace("index.html");return;}
+    $("balanceValue").textContent="Indisponible";
+    $("walletState").textContent="Hors ligne";
+    showError(error.message||"Impossible de charger vos données.");
+  }
+}
+async function logout(){
+  const token=getToken();
+  try{if(token) await post(AUTH_URL,{action:"logout"},token);}catch(_){}
+  localStorage.removeItem(TOKEN_KEY);localStorage.removeItem("cargil_session_expiry");localStorage.removeItem(PLAYER_KEY);
+  location.replace("index.html");
+}
+$("refreshBtn").addEventListener("click",loadDashboard);
+$("logoutBtn").addEventListener("click",logout);
+$("depositBtn").addEventListener("click",()=>location.href="depot.html");
+$("withdrawBtn").addEventListener("click",()=>location.href="retrait.html");
+loadDashboard();
+</script>
+<script src="/install.js"></script>
+</body>
+</html>
