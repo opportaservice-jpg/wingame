@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10163a">
+<title>Ludo — WINGAME</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#10163a;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
+header,.wrap{max-width:460px;margin:auto;padding:16px 18px 0}
+.wrap{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;gap:12px}
+.back{width:44px;height:44px;border:0;border-radius:50%;background:#1b2350;color:#fff;display:flex;align-items:center;justify-content:center}
+.brand strong{font-size:22px}
+.hero{text-align:center;margin-bottom:18px}.hero h1{margin:8px 0 0;font-size:19px}
+.mode{margin-bottom:10px;border:2px solid transparent;border-radius:18px;background:#1b2350}
+.mode.active{border-color:#ffc62b}
+.mode-main{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer}
+.mode-icon{width:52px;height:52px;flex:none;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center}
+.mode-icon svg{width:36px;height:36px}
+.mode-copy{flex:1;min-width:0}.mode h2{margin:0 0 4px;font-size:16px}.tag{font-size:12px;color:#c9d1f5}
+.radio{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid #7d89bd}
+.active .radio{border:7px solid #ffc62b}
+.config{padding:0 14px 14px}.hidden{display:none}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;margin-bottom:6px;font-size:13px;font-weight:700}
+input,select{width:100%;height:50px;padding:0 12px;border:1px solid #3a457f;border-radius:12px;background:#10163a;color:#fff;font:inherit;font-size:16px}
+.hint,.note{margin-top:10px;font-size:12px;line-height:1.5;color:#aab4dd}
+.note{text-align:center}
+.error{color:#ff9b9b;font-size:14px;margin:8px 0;text-align:center}
+.continue{width:100%;height:54px;border:0;border-radius:14px;background:#ffc62b;color:#10163a;font:inherit;font-size:16px;font-weight:800}
+.continue:disabled{opacity:.45}
+button:focus-visible,input:focus,select:focus{outline:2px solid #ffc62b;outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+ <button class="back" id="back" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+ <div class="brand"><strong>Ludo</strong></div>
+</header>
+<main class="wrap">
+ <section class="hero"><svg width="110" height="110" viewBox="0 0 80 80" aria-hidden="true"><rect x="2" y="2" width="76" height="76" rx="6" fill="#fdfbf4" stroke="#8a6a3a" stroke-width="3"/><rect x="4" y="4" width="27" height="27" fill="#d92332"/><rect x="8" y="8" width="19" height="19" rx="4" fill="#fff"/><ellipse cx="13" cy="22" rx="5" ry="2" fill="#0006"/><path d="M8.5 21Q12 18 11 15H15Q14 18 17.5 21Z" fill="#d92332" stroke="#222" stroke-width=".6"/><circle cx="13" cy="13.5" r="3.3" fill="#d92332" stroke="#222" stroke-width=".6"/><circle cx="12" cy="12.4" r="1" fill="#fffa"/><ellipse cx="22" cy="22" rx="5" ry="2" fill="#0006"/><path d="M17.5 21Q21 18 20 15H24Q23 18 26.5 21Z" fill="#d92332" stroke="#222" stroke-width=".6"/><circle cx="22" cy="13.5" r="3.3" fill="#d92332" stroke="#222" stroke-width=".6"/><circle cx="21" cy="12.4" r="1" fill="#fffa"/><rect x="49" y="4" width="27" height="27" fill="#12934a"/><rect x="53" y="8" width="19" height="19" rx="4" fill="#fff"/><ellipse cx="58" cy="22" rx="5" ry="2" fill="#0006"/><path d="M53.5 21Q57 18 56 15H60Q59 18 62.5 21Z" fill="#12934a" stroke="#222" stroke-width=".6"/><circle cx="58" cy="13.5" r="3.3" fill="#12934a" stroke="#222" stroke-width=".6"/><circle cx="57" cy="12.4" r="1" fill="#fffa"/><ellipse cx="67" cy="22" rx="5" ry="2" fill="#0006"/><path d="M62.5 21Q66 18 65 15H69Q68 18 71.5 21Z" fill="#12934a" stroke="#222" stroke-width=".6"/><circle cx="67" cy="13.5" r="3.3" fill="#12934a" stroke="#222" stroke-width=".6"/><circle cx="66" cy="12.4" r="1" fill="#fffa"/><rect x="4" y="49" width="27" height="27" fill="#1769d6"/><rect x="8" y="53" width="19" height="19" rx="4" fill="#fff"/><ellipse cx="13" cy="67" rx="5" ry="2" fill="#0006"/><path d="M8.5 66Q12 63 11 60H15Q14 63 17.5 66Z" fill="#1769d6" stroke="#222" stroke-width=".6"/><circle cx="13" cy="58.5" r="3.3" fill="#1769d6" stroke="#222" stroke-width=".6"/><circle cx="12" cy="57.4" r="1" fill="#fffa"/><ellipse cx="22" cy="67" rx="5" ry="2" fill="#0006"/><path d="M17.5 66Q21 63 20 60H24Q23 63 26.5 66Z" fill="#1769d6" stroke="#222" stroke-width=".6"/><circle cx="22" cy="58.5" r="3.3" fill="#1769d6" stroke="#222" stroke-width=".6"/><circle cx="21" cy="57.4" r="1" fill="#fffa"/><rect x="49" y="49" width="27" height="27" fill="#f4b400"/><rect x="53" y="53" width="19" height="19" rx="4" fill="#fff"/><ellipse cx="58" cy="67" rx="5" ry="2" fill="#0006"/><path d="M53.5 66Q57 63 56 60H60Q59 63 62.5 66Z" fill="#f4b400" stroke="#222" stroke-width=".6"/><circle cx="58" cy="58.5" r="3.3" fill="#f4b400" stroke="#222" stroke-width=".6"/><circle cx="57" cy="57.4" r="1" fill="#fffa"/><ellipse cx="67" cy="67" rx="5" ry="2" fill="#0006"/><path d="M62.5 66Q66 63 65 60H69Q68 63 71.5 66Z" fill="#f4b400" stroke="#222" stroke-width=".6"/><circle cx="67" cy="58.5" r="3.3" fill="#f4b400" stroke="#222" stroke-width=".6"/><circle cx="66" cy="57.4" r="1" fill="#fffa"/><path d="M31 4V31M31 49V76M4 31H31M49 31H76" stroke="#999" stroke-width=".6"/><path d="M37 4V31M37 49V76M4 37H31M49 37H76" stroke="#999" stroke-width=".6"/><path d="M43 4V31M43 49V76M4 43H31M49 43H76" stroke="#999" stroke-width=".6"/><path d="M49 4V31M49 49V76M4 49H31M49 49H76" stroke="#999" stroke-width=".6"/><path d="M40 40L31 31 49 31Z" fill="#12934a"/><path d="M40 40L49 31 49 49Z" fill="#f4b400"/><path d="M40 40L49 49 31 49Z" fill="#1769d6"/><path d="M40 40L31 49 31 31Z" fill="#d92332"/></svg><h1>Choisissez votre mode de jeu</h1></section>
+ 
+ <div class="modes">
+  <article class="mode" data-mode="free">
+   <div class="mode-main">
+    <div class="mode-icon"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="5" width="30" height="30" rx="8" stroke="#17815f" stroke-width="2.5"/><circle cx="14" cy="14" r="2.5" fill="#17815f"/><circle cx="26" cy="14" r="2.5" fill="#17815f"/><circle cx="14" cy="26" r="2.5" fill="#17815f"/><circle cx="26" cy="26" r="2.5" fill="#17815f"/><circle cx="20" cy="20" r="2.5" fill="#17815f"/></svg></div>
+    <div class="mode-copy"><h2>Partie gratuite</h2><span class="tag">Sans mise · Sans retrait</span></div><span class="radio"></span>
+   </div>
+   <div class="config hidden">
+    <div class="field"><label for="freeLevel">Difficulté du Bot</label><select id="freeLevel"><option value="easy">Facile</option><option value="medium">Moyen</option></select></div>
+    <div class="hint">Les parties gratuites utilisent uniquement les niveaux Facile et Moyen. Les récompenses éventuelles sont virtuelles et non retirables.</div>
+   </div>
+  </article>
+  <article class="mode" data-mode="paid">
+   <div class="mode-main">
+    <div class="mode-icon"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="15" stroke="#b7791f" stroke-width="2.5"/><path d="M24.8 13.8c-1.1-1-2.5-1.5-4.5-1.5-2.5 0-4.3 1.2-4.3 3.1 0 5 9 2.2 9 7.2 0 2-1.9 3.4-4.8 3.4-2 0-3.7-.6-5-1.8M20 9v22" stroke="#b7791f" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+    <div class="mode-copy"><h2>Défi contre le Bot</h2><span class="tag">Mise · Gain potentiel</span></div><span class="radio"></span>
+   </div>
+   <div class="config hidden">
+    <div class="config-grid">
+     <div class="field"><label for="botStake">Votre mise (FCFA)</label><input id="botStake" type="number" min="500" max="10000" step="100" value="500" inputmode="numeric"></div>
+     <div class="field"><label for="botMultiplier">Multiplicateur</label><select id="botMultiplier"><option value="2">×2</option><option value="3">×3</option><option value="5">×5</option></select></div>
+    </div>
+    <div class="hint">Mise autorisée : 500 à 10 000 FCFA. Gain maximal possible : 50 000 FCFA. Le montant réel dépend des règles de la partie.</div>
+   </div>
+  </article>
+  <article class="mode" data-mode="room">
+   <div class="mode-main">
+    <div class="mode-icon"><svg viewBox="0 0 40 40" fill="none"><circle cx="14" cy="14" r="5" stroke="#4263a5" stroke-width="2.3"/><circle cx="27" cy="15" r="4" stroke="#4263a5" stroke-width="2.3"/><path d="M5 31c.7-5 4-8 9-8s8.3 3 9 8M23 24c5-2 10 1 11 6" stroke="#4263a5" stroke-width="2.3" stroke-linecap="round"/></svg></div>
+    <div class="mode-copy"><h2>Jouer entre joueurs</h2><span class="tag">2 ou 4 joueurs · Salle privée</span></div><span class="radio"></span>
+   </div>
+   <div class="config hidden">
+    <div class="config-grid">
+     <div class="field"><label for="roomPlayers">Nombre de joueurs</label><select id="roomPlayers"><option value="2">2 joueurs</option><option value="4">4 joueurs</option></select></div>
+     <div class="field"><label for="roomStake">Mise par joueur (FCFA)</label><input id="roomStake" type="number" min="500" max="10000" step="100" value="500" inputmode="numeric"></div>
+    </div>
+    <div class="hint">Chaque joueur d'une même salle doit miser le même montant. Une commission de 10 % est prélevée sur le pot et le gagnant reçoit 90 %.</div>
+   </div>
+  </article>
+ </div>
+ <div class="error" id="error" aria-live="polite"></div>
+ <div class="actions"><button class="continue" id="continue" disabled>Continuer</button></div>
+ <div class="note">Les parties avec mise nécessitent un solde disponible suffisant. Les règles de validation, de remboursement et de versement des gains sont appliquées côté serveur.</div>
+</main>
+<script>
+const cards=[...document.querySelectorAll(".mode")];
+let selected=null;
+function choose(card){
+ selected=card.dataset.mode;
+ cards.forEach(c=>{const active=c===card;c.classList.toggle("active",active);c.querySelector(".config").classList.toggle("hidden",!active)});
+ document.getElementById("continue").disabled=false;
+ document.getElementById("error").textContent="";
+}
+cards.forEach(c=>c.querySelector(".mode-main").addEventListener("click",()=>choose(c)));
+document.getElementById("back").addEventListener("click",()=>location.href="accueil.html");
+document.getElementById("continue").addEventListener("click",()=>{
+ const error=document.getElementById("error");error.textContent="";
+ let next="",payload={game:"ludo",mode:selected};
+ if(selected==="free"){
+  payload.difficulty=document.getElementById("freeLevel").value;
+  next="ludo-gratuit.html";
+ }else if(selected==="paid"){
+  const stake=Number(document.getElementById("botStake").value),mult=Number(document.getElementById("botMultiplier").value);
+  if(!Number.isInteger(stake)||stake<500||stake>10000){error.textContent="La mise doit être comprise entre 500 et 10 000 FCFA.";return}
+  payload.stake=stake;payload.multiplier=mult;next="ludo-bot.html";
+ }else if(selected==="room"){
+  const stake=Number(document.getElementById("roomStake").value),players=Number(document.getElementById("roomPlayers").value);
+  if(!Number.isInteger(stake)||stake<500||stake>10000){error.textContent="La mise par joueur doit être comprise entre 500 et 10 000 FCFA.";return}
+  payload.stake=stake;payload.players=players;next="ludo-salles.html";
+ }else return;
+ sessionStorage.setItem("wingame_ludo_config",JSON.stringify(payload));
+ location.href=next;
+});
+</script>
+</body>
+</html>
