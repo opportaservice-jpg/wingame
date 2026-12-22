@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10163a">
+  <title>Créer un compte — WINGAME</title>
+  <style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;background:#10163a;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
+.page{max-width:420px;min-height:100vh;min-height:100dvh;margin:auto;padding:20px 24px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.brand{display:flex;justify-content:center;align-items:center;gap:12px;font-size:28px;font-weight:900;letter-spacing:1px}
+.brand img{width:48px;height:48px;border-radius:12px}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:#0a0f2a}
+.tabs a{flex:1;line-height:44px;text-align:center;border-radius:10px;color:#fff;text-decoration:none;font-size:14px;font-weight:700}
+.tabs a[aria-current]{background:#ffc62b;color:#10163a}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.field{margin-bottom:14px}
+label{display:block;margin-bottom:6px;font-size:13px;font-weight:600}
+input,select{width:100%;height:52px;border:1px solid #3a457f;border-radius:12px;background:#1b2350;color:#fff;padding:0 16px;font:inherit;font-size:16px}
+input::placeholder{color:#aab4dd}
+input:focus,select:focus,a:focus-visible,button:focus-visible{outline:2px solid #ffc62b;outline-offset:1px}
+.phone-row{display:flex;gap:8px}
+#country{width:112px;flex:none;padding:0 8px}
+#dial,.help{display:none}
+.password-wrap{position:relative}.password-wrap input{padding-right:90px}
+.show-pass{position:absolute;right:4px;top:4px;height:44px;border:0;background:none;color:#ffc62b;font:inherit;font-size:13px;font-weight:700}
+.submit{width:100%;height:52px;border:0;border-radius:12px;background:#ffc62b;color:#10163a;font:inherit;font-size:16px;font-weight:800}
+.submit:disabled{opacity:.6}
+.notice{display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;font-size:14px}
+.notice.error{display:block;background:#fdecea;color:#8f1c13}
+.notice.success{display:block;background:#e7f6ee;color:#05603a}
+.back{display:block;margin:6px auto 0;min-height:44px;border:0;background:none;color:#c9d1f5;font:inherit;font-size:14px}
+.legal{margin:0;text-align:center;font-size:12px;color:#aab4dd}
+[hidden]{display:none!important}
+</style>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="WINGAME">
+</head>
+<body>
+  <main class="page">
+    <div class="brand"><img src="/icon-192.png" alt=""><div class="brand-name">WINGAME</div></div>
+    <nav class="tabs"><a href="connexion.html">Connexion</a><a href="index.html" aria-current="page">Inscription</a></nav>
+    <section>
+      <h1>Créer votre compte</h1>
+      
+      <div id="notice" class="notice" role="alert" aria-live="polite"></div>
+      <form id="registerForm" novalidate>
+        <div id="step1">
+        <div class="field">
+          <label for="phone">Numéro de téléphone</label>
+          <div class="phone-row"><select aria-label="Pays" id="country" name="country" required>
+            <option value="BF">BF +226</option>
+            <option value="CI">CI +225</option>
+            <option value="TG">TG +228</option>
+            <option value="BJ">BJ +229</option>
+          </select>
+            <input id="dial" value="+226" aria-label="Indicatif du pays" readonly>
+            <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Votre numéro" required>
+          </div>
+          <div class="help" id="phoneHelp">Saisissez les 8 chiffres de votre numéro, sans indicatif.</div>
+        </div>
+        <div class="field">
+          <label for="username">Pseudo</label>
+          <input id="username" name="username" type="text" minlength="3" maxlength="24" autocomplete="username" placeholder="3 caractères minimum" required>
+          <div class="help">3 à 24 caractères : lettres, chiffres, point, tiret ou tiret bas.</div>
+        </div>
+        </div>
+<div id="step2" hidden>
+<div class="field"><label for="password">Mot de passe</label>
+          <div class="password-wrap"><input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 caractères minimum" required><button class="show-pass" type="button" data-target="password">Afficher</button></div>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirmer le mot de passe</label>
+          <div class="password-wrap"><input id="confirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Répétez le mot de passe" required><button class="show-pass" type="button" data-target="confirmPassword">Afficher</button></div>
+        </div>
+        <button class="back" type="button" id="back">Retour</button></div>
+<button class="submit" id="submitBtn" type="submit">Continuer</button>
+      </form>
+      
+    </section>
+    <p class="legal">En créant un compte, vous acceptez les règles. Votre adresse IP est utilisée pour la sécurité et la limitation des inscriptions abusives.</p>
+  </main>
+<script>
+"use strict";
+const AUTH_URL = "https://kbfnuyojfmhohdbhmmyx.supabase.co/functions/v1/games-auth";
+const countries = {
+  BF: {dial:"+226",digits:8}, CI: {dial:"+225",digits:10},
+  TG: {dial:"+228",digits:8}, BJ: {dial:"+229",digits:10}
+};
+const country = document.getElementById("country");
+const dial = document.getElementById("dial");
+const phone = document.getElementById("phone");
+const phoneHelp = document.getElementById("phoneHelp");
+const notice = document.getElementById("notice");
+const form = document.getElementById("registerForm");
+const submitBtn = document.getElementById("submitBtn");
+
+function showNotice(message, type="error") {
+  notice.textContent = message;
+  notice.className = "notice " + type;
+}
+function updateCountry() {
+  const item = countries[country.value];
+  dial.value = item.dial;
+  phone.maxLength = item.digits;
+  phone.placeholder = item.digits + " chiffres";
+  phoneHelp.textContent = "Saisissez exactement " + item.digits + " chiffres, sans indicatif.";
+}
+country.addEventListener("change", updateCountry);
+updateCountry();
+
+document.querySelectorAll(".show-pass").forEach(button => {
+  button.addEventListener("click", () => {
+    const field = document.getElementById(button.dataset.target);
+    const visible = field.type === "text";
+    field.type = visible ? "password" : "text";
+    button.textContent = visible ? "Afficher" : "Masquer";
+  });
+});
+
+async function api(payload) {
+  const response = await fetch(AUTH_URL, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Une erreur est survenue. Réessayez.");
+  return data;
+}
+
+(async function restoreSession() {
+  const token = localStorage.getItem("cargil_session_token");
+  if (!token) return;
+  try {
+    await apiWithToken("me", token);
+    window.location.replace("accueil.html");
+  } catch (_) {
+    localStorage.removeItem("cargil_session_token");
+    localStorage.removeItem("cargil_session_expiry");
+    localStorage.removeItem("cargil_player");
+  }
+})();
+
+async function apiWithToken(action, token) {
+  const response = await fetch(AUTH_URL, {
+    method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+    body:JSON.stringify({action})
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Session invalide.");
+  return data;
+}
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  notice.className = "notice";
+  const selected = countries[country.value];
+  const cleanPhone = phone.value.replace(/\D/g, "");
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+  if (cleanPhone.length !== selected.digits) return showNotice("Le numéro doit contenir exactement " + selected.digits + " chiffres.");
+  if (password.length < 8) return showNotice("Le mot de passe doit contenir au moins 8 caractères.");
+  if (password !== confirmPassword) return showNotice("Les deux mots de passe ne correspondent pas.");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Création en cours…";
+  try {
+    const data = await api({action:"register",country_code:country.value,phone:cleanPhone,username,password});
+    localStorage.setItem("cargil_session_token", data.token);
+    localStorage.setItem("cargil_session_expiry", data.expires_at || "");
+    localStorage.setItem("cargil_player", JSON.stringify(data.player || {}));
+    showNotice("Compte créé. Redirection…", "success");
+    window.location.replace("accueil.html");
+  } catch (error) {
+    showNotice(error.message);
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Créer mon compte";
+  }
+});
+</script>
+<script src="/install.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let step = 1;
+  function go(n) {
+    step = n;
+    $("step1").hidden = n !== 1;
+    $("step2").hidden = n !== 2;
+    $("submitBtn").textContent = n === 1 ? "Continuer" : "Créer mon compte";
+    $("notice").className = "notice";
+  }
+  $("back").addEventListener("click", () => go(1));
+  document.addEventListener("submit", e => {
+    if (step !== 1) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const digits = $("phone").value.replace(/\D/g, "").length;
+    const name = $("username").value.trim();
+    let error = "";
+    if (digits !== $("phone").maxLength) error = "Le numéro doit contenir " + $("phone").maxLength + " chiffres.";
+    else if (!/^[\p{L}\p{N}._-]{3,24}$/u.test(name)) error = "Pseudo : 3 à 24 lettres, chiffres, points ou tirets.";
+    if (error) { $("notice").textContent = error; $("notice").className = "notice error"; return; }
+    go(2);
+    $("password").focus();
+  }, true);
+})();
+</script>
+</body>
+</html>
