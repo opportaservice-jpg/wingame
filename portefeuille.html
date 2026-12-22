@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10163a">
+<title>Portefeuille — WINGAME</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#10163a;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
+.shell{max-width:460px;margin:auto;padding:18px 18px calc(96px + env(safe-area-inset-bottom,0px))}
+a{color:#c9d1f5}button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.topbar,.brand,.top-actions{display:flex;align-items:center;gap:10px}
+.topbar{justify-content:space-between}
+.brand img{width:40px;height:40px;border-radius:10px}
+.brandname{font-size:20px;font-weight:900;letter-spacing:1px}
+.icon-btn,.avatar{width:44px;height:44px;border-radius:50%;border:0;background:#1b2350;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800}
+.avatar{background:#2c3875}
+h1{margin:20px 0 12px;font-size:20px}h2{margin:22px 0 12px;font-size:16px}
+.balance-card{background:linear-gradient(135deg,#ffd454,#ffbe1a);color:#10163a;border-radius:22px;padding:20px;box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.balance-top{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.balance-amount{margin:6px 0 16px;font-size:36px;font-weight:900;font-variant-numeric:tabular-nums}
+.currency{font-size:16px;margin-left:6px}
+.loading{font-size:24px}
+.balance-actions{display:flex;gap:10px}
+.action{flex:1;height:48px;border-radius:12px;border:2px solid #10163a;font-weight:800}
+.primary{background:#10163a;color:#fff}.secondary{background:transparent;color:#10163a}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;min-width:0;background:#1b2350;border-radius:16px;padding:12px 4px;text-align:center}
+.stat-value{font-size:19px;font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.stat-label{font-size:12px;color:#c9d1f5}
+.games{display:flex;flex-direction:column;gap:10px}
+.game-card{display:flex;align-items:center;gap:14px;background:#1b2350;border-radius:16px;padding:12px}
+.game-art{width:76px;height:76px;flex:none;display:flex;align-items:center;justify-content:center}
+.game-card h3{flex:1;margin:0;font-size:17px}
+.play{padding:12px 18px;border-radius:10px;background:#ffc62b;color:#10163a;font-weight:800;font-size:14px;text-decoration:none}
+.error-box{display:none;margin-top:14px;padding:12px;border-radius:12px;background:#fdecea;color:#8f1c13;font-size:14px}
+.retry{display:block;margin-top:8px;border:0;border-radius:8px;padding:10px 14px;background:#8f1c13;color:#fff}
+.help-link{display:block;margin-top:14px;padding:14px;text-align:center;font-size:14px}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0a0f2a;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;font-size:12px;font-weight:700;text-decoration:none}
+.nav-item.active{color:#ffc62b}
+.page-title{margin:0;font-size:22px}
+.reserved{margin:-10px 0 16px;font-size:13px}
+.op{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:#1b2350}
+.kind{font-weight:700;font-size:15px}.date{font-size:12px;color:#c9d1f5;overflow-wrap:anywhere}
+.right{text-align:right;white-space:nowrap;font-weight:800}.positive{color:#6ee7a8}.negative{color:#ff9b9b}
+.pill{font-size:12px;font-weight:600;color:#c9d1f5}.pill.pending{color:#ffc62b}.pill.failed{color:#ff9b9b}
+.empty{text-align:center;color:#c9d1f5;font-size:14px;padding:20px 0}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="topbar"><h1 class="page-title">Portefeuille</h1><button class="icon-btn" id="refreshBtn" aria-label="Recharger la page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button></header>
+<div id="errorBox" class="error-box" role="alert"></div>
+<section class="balance-card" aria-live="polite" style="margin-top:14px">
+<div class="balance-top">Solde disponible</div>
+<div class="balance-amount"><span id="available">…</span><span class="currency">FCFA</span></div>
+<div class="reserved">Réservé : <strong id="reserved">—</strong> FCFA</div>
+<div class="balance-actions"><button class="action primary" id="depositBtn">Dépôt</button><button class="action secondary" id="withdrawBtn">Retrait</button></div>
+</section>
+<span id="balance" hidden></span><span id="reservedCard" hidden></span>
+<h2>Dernières opérations</h2>
+<div id="transactions"><p class="empty">Chargement…</p></div>
+<div id="emptyState" class="empty" hidden>Aucune opération pour le moment.</div>
+</main>
+<nav class="bottom-nav" aria-label="Navigation principale">
+  <a class="nav-item" href="accueil.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>Accueil</a>
+  <a class="nav-item active" href="portefeuille.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3zM16 12h2"/></svg>Portefeuille</a>
+  <a class="nav-item" href="historique.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</a>
+  <a class="nav-item" href="profil.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-8 15-8 16 0"/></svg>Profil</a>
+</nav>
+<script>
+"use strict";
+const API="https://kbfnuyojfmhohdbhmmyx.supabase.co/functions/v1/games-wallet";
+const TOKEN_KEY="cargil_session_token";
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat("fr-FR").format(Number(n||0));
+function token(){return localStorage.getItem(TOKEN_KEY)||"";}
+function showError(message){const box=$("errorBox");box.style.display="block";box.textContent=message+" ";const b=document.createElement("button");b.textContent="Réessayer";b.onclick=loadWallet;box.appendChild(b);}
+function dateLabel(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("fr-FR",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(d);}
+function typeLabel(type,description){const map={deposit:"Dépôt",depot:"Dépôt",withdrawal:"Retrait",retrait:"Retrait",game_stake:"Mise de partie",game_win:"Gain de partie",game_refund:"Remboursement",bonus:"Bonus",registration_bonus:"Bonus d'inscription",commission:"Commission"};return map[type]||description||"Mouvement du portefeuille";}
+function statusInfo(status){const s=String(status||"effectué").toLowerCase();if(["pending","en_attente","en attente","processing"].includes(s))return ["En attente","pending"];if(["failed","rejected","échec","echec","refused"].includes(s))return ["Échec","failed"];if(["success","succeeded","paid","completed","effectué","effectue"].includes(s))return ["Réussi","success"];return [status||"Enregistré",""];}
+async function loadWallet(){
+ $("errorBox").style.display="none";$("errorBox").textContent="";
+ const t=token();if(!t){location.replace("index.html");return;}
+ try{
+  const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+t},body:"{}"});
+  let data={};try{data=await res.json();}catch(_){}
+  if(res.status===401){localStorage.removeItem(TOKEN_KEY);localStorage.removeItem("cargil_session_expiry");localStorage.removeItem("cargil_player");location.replace("index.html");return;}
+  if(!res.ok)throw new Error(data.error||"Impossible de charger le portefeuille.");
+  const w=data.wallet||{};
+  $("available").textContent=money(w.available_xof);
+  $("balance").textContent=money(w.balance_xof)+" FCFA";
+  $("reserved").textContent=money(w.reserved_xof);
+  $("reservedCard").textContent=money(w.reserved_xof)+" FCFA";
+  const tbody=$("transactions");tbody.replaceChildren();
+  const items=Array.isArray(data.transactions)?data.transactions:[];
+  $("emptyState").hidden=items.length!==0;
+  items.forEach(item=>{
+    const el=(cls,text)=>{const e=document.createElement("div");e.className=cls;e.textContent=text;return e;};
+    const amount=Number(item.amount_xof||0);const [label,cls]=statusInfo(item.status);
+    const left=el("","");left.append(el("kind",typeLabel(item.type,item.description)),el("date",dateLabel(item.created_at)));
+    const right=el("right","");right.append(el(amount<0?"negative":"positive",(amount>0?"+":"")+money(amount)+" F"),el("pill "+cls,label));
+    const row=el("op","");row.append(left,right);tbody.append(row);
+  });
+ }catch(e){showError(e.message||"Erreur de connexion au serveur.");}
+}
+$("refreshBtn").addEventListener("click",loadWallet);
+$("depositBtn").addEventListener("click",()=>location.href="depot.html");
+$("withdrawBtn").addEventListener("click",()=>location.href="retrait.html");
+loadWallet();
+</script>
+<script src="/install.js"></script>
+</body>
+</html>
