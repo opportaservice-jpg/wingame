@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10163a"><title>Historique — WINGAME</title><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#10163a;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
+.shell{max-width:460px;margin:auto;padding:18px 18px calc(96px + env(safe-area-inset-bottom,0px))}
+a{color:#c9d1f5}button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.topbar,.brand,.top-actions{display:flex;align-items:center;gap:10px}
+.topbar{justify-content:space-between}
+.brand img{width:40px;height:40px;border-radius:10px}
+.brandname{font-size:20px;font-weight:900;letter-spacing:1px}
+.icon-btn,.avatar{width:44px;height:44px;border-radius:50%;border:0;background:#1b2350;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800}
+.avatar{background:#2c3875}
+h1{margin:20px 0 12px;font-size:20px}h2{margin:22px 0 12px;font-size:16px}
+.balance-card{background:linear-gradient(135deg,#ffd454,#ffbe1a);color:#10163a;border-radius:22px;padding:20px;box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.balance-top{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.balance-amount{margin:6px 0 16px;font-size:36px;font-weight:900;font-variant-numeric:tabular-nums}
+.currency{font-size:16px;margin-left:6px}
+.loading{font-size:24px}
+.balance-actions{display:flex;gap:10px}
+.action{flex:1;height:48px;border-radius:12px;border:2px solid #10163a;font-weight:800}
+.primary{background:#10163a;color:#fff}.secondary{background:transparent;color:#10163a}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;min-width:0;background:#1b2350;border-radius:16px;padding:12px 4px;text-align:center}
+.stat-value{font-size:19px;font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.stat-label{font-size:12px;color:#c9d1f5}
+.games{display:flex;flex-direction:column;gap:10px}
+.game-card{display:flex;align-items:center;gap:14px;background:#1b2350;border-radius:16px;padding:12px}
+.game-art{width:76px;height:76px;flex:none;display:flex;align-items:center;justify-content:center}
+.game-card h3{flex:1;margin:0;font-size:17px}
+.play{padding:12px 18px;border-radius:10px;background:#ffc62b;color:#10163a;font-weight:800;font-size:14px;text-decoration:none}
+.error-box{display:none;margin-top:14px;padding:12px;border-radius:12px;background:#fdecea;color:#8f1c13;font-size:14px}
+.retry{display:block;margin-top:8px;border:0;border-radius:8px;padding:10px 14px;background:#8f1c13;color:#fff}
+.help-link{display:block;margin-top:14px;padding:14px;text-align:center;font-size:14px}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0a0f2a;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;font-size:12px;font-weight:700;text-decoration:none}
+.nav-item.active{color:#ffc62b}
+.shell h1{margin:4px 0 16px;font-size:22px}
+.card{background:#1b2350;border-radius:18px;padding:4px 16px;margin-bottom:12px}
+#summary{padding:16px 0;font-weight:800;color:#ffc62b;font-size:18px}
+.item{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #2c3875}.item:last-child{border:0}
+.amount{font-weight:800;white-space:nowrap}.positive{color:#6ee7a8}.negative{color:#ff9b9b}
+.small,.muted{font-size:12px;color:#aab4dd}#items.muted,#state{padding:14px 0;font-size:14px}
+.line{padding:12px 0;border-bottom:1px solid #2c3875}.line:last-child{border:0}.value{font-weight:700;overflow-wrap:anywhere}
+.error{color:#ff9b9b}
+.btn{width:100%;height:52px;border:1px solid #ff9b9b;border-radius:14px;background:none;color:#ff9b9b;font-weight:800}
+</style></head><body><main class="shell"><h1>Historique</h1><section class="card"><div id="summary">Chargement du portefeuille…</div></section><section class="card"><div id="items" class="muted">Chargement…</div></section></main>
+<nav class="bottom-nav" aria-label="Navigation principale">
+  <a class="nav-item" href="accueil.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>Accueil</a>
+  <a class="nav-item" href="portefeuille.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3zM16 12h2"/></svg>Portefeuille</a>
+  <a class="nav-item active" href="historique.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</a>
+  <a class="nav-item" href="profil.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-8 15-8 16 0"/></svg>Profil</a>
+</nav>
+<script>
+const API="https://kbfnuyojfmhohdbhmmyx.supabase.co/functions/v1/games-wallet";
+const token=()=>localStorage.getItem("cargil_session_token")||"";
+const money=v=>new Intl.NumberFormat("fr-FR").format(Number(v||0))+" FCFA";
+async function load(){
+ const t=token(); if(!t){location.replace("connexion.html");return;}
+ try{
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+t},body:"{}"});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401){location.replace("connexion.html");return;}
+  if(!r.ok)throw Error(d.error||"Impossible de charger l'historique.");
+  const w=d.wallet||{};
+  document.getElementById("summary").textContent="Solde disponible : "+money(w.available_xof);
+  const root=document.getElementById("items");root.replaceChildren();
+  const rows=d.transactions||[];
+  if(!rows.length){root.textContent="Aucune transaction pour le moment.";return;}
+  for(const x of rows){
+   const row=document.createElement("div");row.className="item";
+   const left=document.createElement("div"),right=document.createElement("div");
+   const label=document.createElement("strong");label.textContent=x.description||x.type||"Transaction";
+   const meta=document.createElement("div");meta.className="small";meta.textContent=new Date(x.created_at).toLocaleString("fr-FR")+" · "+(x.status||"effectué");
+   left.append(label,meta);
+   const amount=document.createElement("div");amount.className="amount "+(Number(x.amount_xof)>=0?"positive":"negative");amount.textContent=(Number(x.amount_xof)>0?"+":"")+money(x.amount_xof);
+   right.append(amount);row.append(left,right);root.append(row);
+  }
+ }catch(e){document.getElementById("items").textContent=e.message;document.getElementById("items").className="error";}
+}
+load();
+</script></body></html>

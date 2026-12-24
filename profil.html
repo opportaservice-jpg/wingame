@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10163a"><title>Mon profil — WINGAME</title><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#10163a;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif}
+.shell{max-width:460px;margin:auto;padding:18px 18px calc(96px + env(safe-area-inset-bottom,0px))}
+a{color:#c9d1f5}button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.topbar,.brand,.top-actions{display:flex;align-items:center;gap:10px}
+.topbar{justify-content:space-between}
+.brand img{width:40px;height:40px;border-radius:10px}
+.brandname{font-size:20px;font-weight:900;letter-spacing:1px}
+.icon-btn,.avatar{width:44px;height:44px;border-radius:50%;border:0;background:#1b2350;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:800}
+.avatar{background:#2c3875}
+h1{margin:20px 0 12px;font-size:20px}h2{margin:22px 0 12px;font-size:16px}
+.balance-card{background:linear-gradient(135deg,#ffd454,#ffbe1a);color:#10163a;border-radius:22px;padding:20px;box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.balance-top{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.balance-amount{margin:6px 0 16px;font-size:36px;font-weight:900;font-variant-numeric:tabular-nums}
+.currency{font-size:16px;margin-left:6px}
+.loading{font-size:24px}
+.balance-actions{display:flex;gap:10px}
+.action{flex:1;height:48px;border-radius:12px;border:2px solid #10163a;font-weight:800}
+.primary{background:#10163a;color:#fff}.secondary{background:transparent;color:#10163a}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;min-width:0;background:#1b2350;border-radius:16px;padding:12px 4px;text-align:center}
+.stat-value{font-size:19px;font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.stat-label{font-size:12px;color:#c9d1f5}
+.games{display:flex;flex-direction:column;gap:10px}
+.game-card{display:flex;align-items:center;gap:14px;background:#1b2350;border-radius:16px;padding:12px}
+.game-art{width:76px;height:76px;flex:none;display:flex;align-items:center;justify-content:center}
+.game-card h3{flex:1;margin:0;font-size:17px}
+.play{padding:12px 18px;border-radius:10px;background:#ffc62b;color:#10163a;font-weight:800;font-size:14px;text-decoration:none}
+.error-box{display:none;margin-top:14px;padding:12px;border-radius:12px;background:#fdecea;color:#8f1c13;font-size:14px}
+.retry{display:block;margin-top:8px;border:0;border-radius:8px;padding:10px 14px;background:#8f1c13;color:#fff}
+.help-link{display:block;margin-top:14px;padding:14px;text-align:center;font-size:14px}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0a0f2a;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;font-size:12px;font-weight:700;text-decoration:none}
+.nav-item.active{color:#ffc62b}
+.shell h1{margin:4px 0 16px;font-size:22px}
+.card{background:#1b2350;border-radius:18px;padding:4px 16px;margin-bottom:12px}
+#summary{padding:16px 0;font-weight:800;color:#ffc62b;font-size:18px}
+.item{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #2c3875}.item:last-child{border:0}
+.amount{font-weight:800;white-space:nowrap}.positive{color:#6ee7a8}.negative{color:#ff9b9b}
+.small,.muted{font-size:12px;color:#aab4dd}#items.muted,#state{padding:14px 0;font-size:14px}
+.line{padding:12px 0;border-bottom:1px solid #2c3875}.line:last-child{border:0}.value{font-weight:700;overflow-wrap:anywhere}
+.error{color:#ff9b9b}
+.btn{width:100%;height:52px;border:1px solid #ff9b9b;border-radius:14px;background:none;color:#ff9b9b;font-weight:800}
+</style></head>
+<body><main class="shell"><h1>Mon profil</h1><section class="card"><div id="state" class="muted">Chargement du profil…</div><div id="details"></div></section><button class="btn" id="logout">Se déconnecter</button></main>
+<nav class="bottom-nav" aria-label="Navigation principale">
+  <a class="nav-item" href="accueil.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>Accueil</a>
+  <a class="nav-item" href="portefeuille.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3zM16 12h2"/></svg>Portefeuille</a>
+  <a class="nav-item" href="historique.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</a>
+  <a class="nav-item active" href="profil.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-8 15-8 16 0"/></svg>Profil</a>
+</nav>
+<script>
+const API="https://kbfnuyojfmhohdbhmmyx.supabase.co/functions/v1/games-auth";
+const token=()=>localStorage.getItem("cargil_session_token")||"";
+async function call(body){const t=token();const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+t},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Erreur serveur.");return d;}
+async function load(){if(!token()){location.replace("connexion.html");return;}try{const d=await call({action:"me"});const p=d.player||{};document.getElementById("state").textContent="Compte actif";const fields=[["Pseudo",p.username],["Identifiant WINGAME",p.professional_id],["Téléphone",p.phone_e164],["Pays",p.country_code]];const root=document.getElementById("details");for(const [k,v] of fields){const row=document.createElement("div");row.className="line";const label=document.createElement("div");label.className="muted";label.textContent=k;const value=document.createElement("div");value.className="value";value.textContent=v||"—";row.append(label,value);root.append(row);}}catch(e){document.getElementById("state").textContent=e.message;document.getElementById("state").className="error";}}
+document.getElementById("logout").addEventListener("click",async()=>{try{if(token())await call({action:"logout"});}catch(_){}localStorage.removeItem("cargil_session_token");localStorage.removeItem("cargil_session_expiry");localStorage.removeItem("cargil_player");location.replace("connexion.html");});
+load();
+</script></body></html>
