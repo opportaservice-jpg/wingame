@@ -77,7 +77,7 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;touch-action:mani
  <div class="modal"><h2 id="modalTitle">Partie terminée</h2><p id="modalText"></p><button class="primary" id="again">Rejouer</button><button class="secondary" id="leave">Retour aux modes</button></div>
 </div>
 <div class="overlay hidden" id="rulesModal">
- <div class="modal"><h2>Règles du Ludo</h2><p>• Un 6 est nécessaire pour sortir un pion de sa base.<br>• Après un lancer, choisissez un pion qui peut avancer.<br>• Un 6 donne un lancer supplémentaire.<br>• Atterrissez sur un pion adverse pour le renvoyer à sa base, sauf sur une case protégée.<br>• Le premier joueur qui amène ses 4 pions à l'arrivée gagne.<br><br>Cette partie est gratuite : aucun dépôt ni retrait n'est associé à cette partie.</p><button class="primary" id="closeRules">Compris</button></div>
+ <div class="modal"><h2>Règles du Ludo</h2><p>• Un 6 est nécessaire pour sortir un pion de sa base.<br>• Après un lancer, choisissez un pion qui peut avancer.<br>• Un 6 ou un pion arrivé donne un lancer supplémentaire.<br>• S’il n’y a qu’un seul coup possible, le pion avance tout seul.<br>• Atterrissez sur un pion adverse pour le renvoyer à sa base, sauf sur une case protégée.<br>• Le premier joueur qui amène ses 4 pions à l'arrivée gagne.<br><br>Cette partie est gratuite : aucun dépôt ni retrait n'est associé à cette partie.</p><button class="primary" id="closeRules">Compris</button></div>
 </div>
 <script>
 const canvas=document.getElementById("board"),ctx=canvas.getContext("2d");
@@ -155,6 +155,27 @@ const sounds={
  lose:()=>[392,330,262].forEach((n,i)=>tone(n,.3,i*.18))
 };
 const ROT=[null,[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
+function cheer(){
+ if(muted)return;
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+ const rate=audio.sampleRate,buf=audio.createBuffer(1,rate*2,rate),a=buf.getChannelData(0);
+ for(let i=0;i<a.length;i++){const t=i/rate;a[i]=(Math.random()*2-1)*Math.min(1,t*5)*(1-t/2)*(.7+.3*Math.sin(t*23))}
+ const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+ src.buffer=buf;f.type="bandpass";f.frequency.value=1100;f.Q.value=.7;g.gain.value=.35;
+ src.connect(f);f.connect(g);g.connect(audio.destination);src.start();
+ for(let i=0;i<22;i++)tone(1500+Math.random()*1500,.03,Math.random()*1.6,"square",.05);
+ [500,700,950].forEach((n,i)=>tone(n,.35,.1+i*.18,"sawtooth",.05))}catch{}
+}
+function confetti(){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const colors=["#ffc62b","#d92332","#12934a","#1769d6","#fff"];
+ for(let i=0;i<60;i++){
+  const c=document.createElement("i");
+  c.style.cssText="position:fixed;top:-12px;width:8px;height:13px;z-index:20;pointer-events:none;left:"+Math.random()*100+"vw;background:"+colors[i%5];
+  document.body.appendChild(c);
+  c.animate([{transform:"translateY(0) rotate(0)"},{transform:"translate("+(Math.random()*80-40)+"px,105vh) rotate(720deg)"}],{duration:1400+Math.random()*900,easing:"ease-in"}).onfinish=()=>c.remove();
+ }
+}
 function throwDie(value,done){
  const g=gen,j=document.getElementById("jump");spin++;
  document.getElementById("die").style.transform="rotateX("+(ROT[value][0]+720*spin)+"deg) rotateY("+(ROT[value][1]+360*spin)+"deg)";
@@ -199,16 +220,22 @@ async function move(pi,i,d){
   }
  }
  if(p.tokens.every(x=>x===57)){finish(pi);return}
- const six=d===6;dice=null;
- if(six)msg(pi===0?"Vous avez obtenu un 6 : rejouez !":"Le Bot a obtenu un 6 et rejoue.");
+ const arrived=target===57,six=d===6||arrived;dice=null;
+ if(arrived){cheer();confetti()}
+ if(arrived)msg(pi===0?"Bravo ! Votre pion est arrivé : rejouez !":"Un pion du Bot est arrivé : il rejoue.");
+ else if(six)msg(pi===0?"Vous avez obtenu un 6 : rejouez !":"Le Bot a obtenu un 6 et rejoue.");
  else{turn=1-pi;msg(pi===0?"Au tour du Bot.":"À vous de jouer.")}
  draw();setTurn();
- if(turn===1)setTimeout(botTurn,six?700:850);
+ if(turn===1)setTimeout(botTurn,arrived?1800:six?700:850);
 }
-function finish(pi){finished=true;pi===0?sounds.win():sounds.lose();draw();document.getElementById("modalTitle").textContent=pi===0?"Vous avez gagné !":"Le Bot a gagné";document.getElementById("modalText").textContent=pi===0?"Bravo ! Vous avez terminé vos quatre pions avant le Bot. Cette partie est gratuite et ne génère aucun retrait.":"Le Bot a terminé ses quatre pions en premier. Vous pouvez relancer une partie gratuite.";document.getElementById("modal").classList.remove("hidden");document.getElementById("roll").disabled=true}
+function finish(pi){finished=true;if(pi===0){sounds.win();cheer();confetti()}else sounds.lose();draw();document.getElementById("modalTitle").textContent=pi===0?"Vous avez gagné !":"Le Bot a gagné";document.getElementById("modalText").textContent=pi===0?"Bravo ! Vous avez terminé vos quatre pions avant le Bot. Cette partie est gratuite et ne génère aucun retrait.":"Le Bot a terminé ses quatre pions en premier. Vous pouvez relancer une partie gratuite.";document.getElementById("modal").classList.remove("hidden");document.getElementById("roll").disabled=true}
 function afterRoll(){
  const pi=turn,moves=legal(pi,dice);document.getElementById("diceTitle").textContent=(pi===0?"Vous : ":"Bot : ")+dice;
  if(moves.length===0){msg(pi===0?"Aucun pion ne peut avancer.":"Le Bot ne peut pas avancer.");const six=dice===6;dice=null;turn=1-pi;draw();setTurn();if(turn===1)setTimeout(botTurn,700);else if(six)msg("Vous n'avez aucun mouvement, le tour passe au Bot.");return}
+ if(pi===0&&moves.every(i=>players[0].tokens[i]===players[0].tokens[moves[0]])){
+  const g=gen;busy=true;draw();document.getElementById("roll").disabled=true;msg("Un seul coup possible : votre pion avance.");
+  setTimeout(()=>{if(g===gen)move(0,moves[0],dice)},450);return;
+ }
  if(pi===0){selectable=moves;msg(moves.length===1?"Touchez le pion entouré pour le déplacer.":"Choisissez le pion que vous souhaitez déplacer.");document.getElementById("actionHint").textContent="Touchez un pion entouré en jaune.";draw();setTurn()}
  else{setTimeout(()=>botChoose(moves),550)}
 }
